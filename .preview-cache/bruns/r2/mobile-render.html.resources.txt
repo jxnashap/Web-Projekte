@@ -1,0 +1,5 @@
+403 document https://home.mobile.de/home/index.html?partnerHead=false&customerId=10748121
+200 image https://static.classistatic.de/static/graphics/logo/logo-light-de-2x-v1.webp
+200 image https://static.classistatic.de/static/graphics/logo/logo-light-en-2x-v1.webp
+200 font https://static.classistatic.de/fonts/mob-youth-base-bold-v1.woff2
+200 font https://static.classistatic.de/fonts/mob-youth-base-regular-v1.woff2
