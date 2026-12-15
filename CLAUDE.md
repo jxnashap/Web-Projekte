@@ -13,7 +13,7 @@ Repo für alle Website-Projekte. Struktur:
   echte App-Screenshots) · PR #8
 - `webseiten/bruns-automobile/` – Gebrauchtwagenhändler Bruns Automobile Lübeck (Baukasten
   „autohaus", Asphalt/Nachtblau/Gold vom Firmenschild, Barlow selbst gehostet, Hero-Video aus
-  echtem Hoffoto, Auto-Details, Netlify Forms) · Branch `claude/bruns-automobile` ·
+  echtem Hoffoto, Auto-Details, Netlify Forms) · PR #13, Branch `claude/bruns-automobile` ·
   ZIP `auslieferung/bruns-automobile-netlify.zip` (4,8 MB) · Hinweise `auslieferung/bruns-automobile-HINWEISE.md`
 
 Ältere Projekte (bbi-mbh, autohaus-bad-schwartau, propp-elektrotechnik) liegen auf
