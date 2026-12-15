@@ -1,0 +1,12 @@
+# Alte Adressen der bisherigen Website (TYPO3) → neue Seiten
+/fahrzeuge/gebrauchtwagen-verkauf   /fahrzeuge/   301
+/fahrzeuge/gebrauchtwagen-verkauf.html   /fahrzeuge/   301
+/service   /service/   301
+/service.html   /service/   301
+/ueber-uns.html   /ueber-uns/   301
+/kontakt-anfahrt   /kontakt/   301
+/kontakt-anfahrt.html   /kontakt/   301
+/impressum.html   /impressum/   301
+/datenschutz.html   /datenschutz/   301
+/index.html   /   301
+/startseite   /   301
