@@ -11,6 +11,10 @@ Repo für alle Website-Projekte. Struktur:
 - `webseiten/myimmoapp/` – MyImmo-SaaS für private Vermieter (Premium-Estate v2,
   Fraunces/Outfit, Gold/Charcoal, Higgsfield-Video-Hero + Scroll-Scrub,
   echte App-Screenshots) · PR #8
+- `webseiten/bruns-automobile/` – Gebrauchtwagenhändler Bruns Automobile Lübeck (Baukasten
+  „autohaus", Asphalt/Nachtblau/Gold vom Firmenschild, Barlow selbst gehostet, Hero-Video aus
+  echtem Hoffoto, Auto-Details, Netlify Forms) · Branch `claude/bruns-automobile` ·
+  ZIP `auslieferung/bruns-automobile-netlify.zip` (4,8 MB) · Hinweise `auslieferung/bruns-automobile-HINWEISE.md`
 
 Ältere Projekte (bbi-mbh, autohaus-bad-schwartau, propp-elektrotechnik) liegen auf
 ihren ursprünglichen Branches (PR #1/#2).
@@ -27,6 +31,11 @@ ihren ursprünglichen Branches (PR #1/#2).
   mit Blur, Scroll-Scrub-Kapitel, Video-Scrub, 3D-Tilt, Spotlight, Video-Hero
   (AV1+H264), Gerät-Rahmen, Float-Chips. Higgsfield-Rezept: Still (Nano Banana,
   2 Cr.) → Kling 3.0 Turbo Bild-zu-Video (7,5–10 Cr.).
+
+- `baukaesten/autohaus/` – für Autohäuser und Gebrauchtwagenhändler: Tacho, Kilometerzähler,
+  Kontrollleuchten, Fahrbahnmarkierung, H-Schaltung, Kennzeichen, HU-Planer mit Prüfplakette,
+  Zwei-Klick-Einbindung der mobile.de-Börse, Netlify-Formulare. Logo-Tracer für einfarbige
+  Logos. Erstes Projekt: bruns-automobile (`generatoren/build_bruns.py`). README dort.
 
 ## Arbeitsweise
 - Pro Projekt ein Branch `claude/<projekt>` + ein PR; Auslieferung als ZIP nach `auslieferung/`.
