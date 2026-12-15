@@ -1,6 +1,8 @@
 [
- {"url": "https://www.bruns-automobile.de/", "path": ".preview-cache/bruns/shot-desktop.png", "mode": "shot", "width": 1440},
- {"url": "https://www.bruns-automobile.de/", "path": ".preview-cache/bruns/shot-mobile.png", "mode": "shot", "device": "iPhone 13"},
- {"url": "https://www.bruns-automobile.de/", "path": ".preview-cache/bruns/home-render.html", "mode": "render"},
- {"url": "https://www.bruns-automobile.de/", "path": ".preview-cache/bruns/mirror", "mode": "mirror", "depth": 2}
+ {"url": "https://home.mobile.de/home/index.html?partnerHead=false&customerId=10748121", "path": ".preview-cache/bruns/r2/mobile-render.html", "mode": "render"},
+ {"url": "https://home.mobile.de/home/index.html?partnerHead=false&customerId=10748121", "path": ".preview-cache/bruns/r2/mobile-shot.png", "mode": "shot", "width": 1280},
+ {"url": "https://www.autoscout24.de/haendler/stephan-bruns-automobile-e-k/ueber-uns", "path": ".preview-cache/bruns/r2/as24-ueber.html", "mode": "render"},
+ {"url": "https://www.autoscout24.de/haendler/stephan-bruns-automobile-e-k/bewertungen", "path": ".preview-cache/bruns/r2/as24-bewertungen.html", "mode": "render"},
+ {"url": "http://www.bruns-autofit.de", "path": ".preview-cache/bruns/r2/autofit-render.html", "mode": "render"},
+ {"url": "http://www.bruns-autofit.de", "path": ".preview-cache/bruns/r2/autofit-shot.png", "mode": "shot", "width": 1280}
 ]
