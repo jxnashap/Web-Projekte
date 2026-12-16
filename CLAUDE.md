@@ -13,7 +13,7 @@ Repo für alle Website-Projekte. Struktur:
   echte App-Screenshots) · PR #8
 - `webseiten/physio-koenigstrasse/` – Physiotherapie Königstraße Lübeck (Baukasten „physio",
   Praxis-Rot/Creme/Altrosa, Fraunces + Figtree, Fuchs-Logo aus Bildschirmaufnahme nachgezeichnet,
-  Körperkarte, Rezept-Rechner, Atem-Pause, Netlify Forms) · Branch `claude/physio-koenigstrasse` ·
+  Körperkarte, Rezept-Rechner, Atem-Pause, Netlify Forms) · PR #14, Branch `claude/physio-koenigstrasse` ·
   ZIP `auslieferung/physio-koenigstrasse-netlify.zip` (1 MB) · Hinweise `auslieferung/physio-koenigstrasse-HINWEISE.md`
 
 Ältere Projekte (bbi-mbh, autohaus-bad-schwartau, propp-elektrotechnik) liegen auf
