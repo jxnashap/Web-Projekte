@@ -1,6 +1,7 @@
 [
- {"url": "https://www.xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/shot-desktop.png", "mode": "shot", "width": 1440},
- {"url": "https://www.xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/shot-mobile.png", "mode": "shot", "device": "iPhone 13"},
- {"url": "https://www.xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/home-render.html", "mode": "render"},
- {"url": "https://www.xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/mirror", "mode": "mirror", "depth": 2}
+ {"url": "https://web.archive.org/cdx/search/cdx?url=xn--physiotherapieknigstrasse-dsc.de*&output=txt&fl=timestamp,original,statuscode,mimetype&collapse=urlkey&limit=300", "path": ".preview-cache/physio/wayback-liste.txt"},
+ {"url": "https://web.archive.org/cdx/search/cdx?url=www.xn--physiotherapieknigstrasse-dsc.de*&output=txt&fl=timestamp,original,statuscode,mimetype&collapse=urlkey&limit=300", "path": ".preview-cache/physio/wayback-liste-www.txt"},
+ {"url": "https://web.archive.org/web/2026id_/https://www.xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/wb-home-raw.html"},
+ {"url": "https://web.archive.org/web/2026/https://www.xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/wb-home-shot.png", "mode": "shot", "width": 1440},
+ {"url": "https://xn--physiotherapieknigstrasse-dsc.de/", "path": ".preview-cache/physio/ohne-www-render.html", "mode": "render"}
 ]
