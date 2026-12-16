@@ -117,6 +117,7 @@
       all.forEach(b => b.setAttribute('aria-pressed', b.dataset.zone === z ? 'true' : 'false'));
       out.querySelector('strong').textContent = z;
       out.hidden = false;
+      $$('[data-zone-info]', box).forEach(i => { i.hidden = i.dataset.zoneInfo !== z; });
       if (go) go.href = go.dataset.base + '?bereich=' + encodeURIComponent(z) + '#anfrage';
     };
     all.forEach(b => {
@@ -173,6 +174,47 @@
       box.replaceChildren(f); f.focus();
     });
   }));
+
+  /* ---- Hero-Video: Pause-Knopf, bei reduzierter Bewegung gar nicht abspielen ---- */
+  run(() => $$('[data-video]').forEach(box => {
+    const v = $('video', box), b = $('.vid-btn', box); if (!v) return;
+    const set = paused => { if (b) { b.setAttribute('aria-pressed', paused ? 'true' : 'false'); b.setAttribute('aria-label', paused ? 'Video abspielen' : 'Video anhalten'); } };
+    if (RM) { v.removeAttribute('autoplay'); v.pause(); set(true); }
+    else { const p = v.play(); if (p && p.catch) p.catch(() => set(true)); }
+    if (b) b.addEventListener('click', () => { if (v.paused) { v.play(); set(false); } else { v.pause(); set(true); } });
+    if ('IntersectionObserver' in w) new IntersectionObserver(es => es.forEach(en => {
+      if (b && b.getAttribute('aria-pressed') === 'true') return;
+      if (en.isIntersecting) v.play().catch(() => {}); else v.pause();
+    })).observe(box);
+  }));
+
+  /* ---- Leistungs-Index: Bild läuft mit der Zeile mit ---- */
+  run(() => {
+    const idx = $('[data-idx]'); if (!idx) return;
+    const rows = $$('a[data-pic]', idx), pics = $$('[data-idx-pic] img'), cap = $('[data-idx-cap]'), sym = $('[data-idx-pic] .sym');
+    const show = a => {
+      rows.forEach(r => r.classList.toggle('is-cur', r === a));
+      pics.forEach(p => p.classList.toggle('is-on', p.dataset.name === a.dataset.pic));
+      if (cap) cap.textContent = a.dataset.cap || '';
+      if (sym) sym.hidden = a.dataset.sym !== '1';
+    };
+    rows.forEach(a => { a.addEventListener('mouseenter', () => show(a)); a.addEventListener('focus', () => show(a)); });
+    if ('IntersectionObserver' in w && w.matchMedia('(min-width: 861px)').matches) {
+      const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) show(en.target); }), { rootMargin: '-45% 0px -50% 0px' });
+      rows.forEach(a => io.observe(a));
+    }
+  });
+
+  /* ---- Leistungen-Seite: Inhaltsangabe markiert das aktuelle Kapitel ---- */
+  run(() => {
+    const nav = $('[data-lx-nav]'); if (!nav || !('IntersectionObserver' in w)) return;
+    const links = $$('a', nav);
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(l => l.classList.toggle('is-cur', l.hash === '#' + en.target.id));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    links.forEach(l => { const t = d.getElementById(l.hash.slice(1)); if (t) io.observe(t); });
+  });
 
   run(() => $$('[data-year]').forEach(e => { e.textContent = new Date().getFullYear(); }));
 })();

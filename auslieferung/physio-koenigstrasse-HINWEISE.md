@@ -1,6 +1,6 @@
 # Physiotherapie Königstraße: Hinweise zur neuen Website
 
-Stand: 16.12.2026 · Paket: `auslieferung/physio-koenigstrasse-netlify.zip` (≈ 1 MB)
+Stand: 16.12.2026 (Version 2) · Paket: `auslieferung/physio-koenigstrasse-netlify.zip` (≈ 3,5 MB, 12 Seiten)
 Quelle: `baukaesten/physio/generatoren/build_physio_koenigstrasse.py` → `webseiten/physio-koenigstrasse/`
 
 Alle Inhalte stammen aus der Bildschirmaufnahme der bisherigen Jimdo-Seite
@@ -31,7 +31,9 @@ Alle Inhalte stammen aus der Bildschirmaufnahme der bisherigen Jimdo-Seite
    für Kopfzeile und Favicon, für Druck oder große Darstellung nicht.
 2. **Fotos im Original.** Inhaberinnen, Räume und Kirchturm sind Ausschnitte aus
    der Aufnahme (max. 588 Pixel breit). Mit den Originalen werden sie scharf.
-3. Optional: Fotos weiterer Teammitglieder, ein Foto der Fußpflege.
+3. Optional: Fotos weiterer Teammitglieder, ein Foto der Fußpflege, ein Foto vom
+   Hauseingang. Echte Fotos können die KI-Symbolbilder Schritt für Schritt ersetzen;
+   Platz ist genug (das Paket darf bis etwa 9 MB wachsen, aktuell 3,5 MB).
 
 ## 3 · Bitte bestätigen oder prüfen lassen
 
@@ -51,7 +53,40 @@ Alle Inhalte stammen aus der Bildschirmaufnahme der bisherigen Jimdo-Seite
 6. Auf der alten Fußpflege-Seite stand ein Knopf mit der Beschriftung „Button“
    ohne Ziel. Er ist ersetzt durch Anrufen und Terminanfrage.
 
-## 4 · Was neu ist
+7. **Neue Texte, die nicht von der alten Seite stammen** (allgemein formuliert, bitte
+   von der Praxis gegenlesen lassen):
+   - Leistungen: „Häufig angewendet bei“, „Gut zu wissen“ und die Hinweise
+     „Ärztlich verordnungsfähig“ / „Ohne Verordnung“ je Leistung.
+   - Körperkarte: kurze Sätze je Körperbereich mit passenden Leistungen.
+   - Patienteninfo: Ablauf in vier Schritten, „Was Sie mitbringen“ (Verordnung,
+     Befreiungsausweis, Befunde, bequeme Kleidung, großes Handtuch, etwas früher
+     kommen) und die Fragen zu Privatversicherung, Absage und Hausbesuch. **Bitte
+     prüfen:** Wird ein Handtuch erwartet? Gibt es eine Ausfallgebühr bei kurzfristiger
+     Absage? Dann gehört sie auf diese Seite.
+   - Zuzahlung (10 % + 10 € je Verordnung, unter 18 frei, Belastungsgrenze 2 % bzw.
+     1 %) und Fristen (28/14 Tage, Unterbrechung über 14 Tage) sind gesetzlich
+     belegt (§§ 32, 61, 62 SGB V; Heilmittel-Richtlinie §§ 15, 16).
+   - Praxisgeschichte 1989 bis 2025 stammt aus dem Lebenslauf von Maren Reinicke.
+8. **Hero-Video** ist ein KI-Symbolvideo (Higgsfield, Kling) und als „Symbolvideo“
+   gekennzeichnet; es läuft stumm, lässt sich anhalten und startet bei reduzierter
+   Bewegung gar nicht.
+
+## 4 · Was neu ist (Version 2)
+
+- **Leistungen ohne Kachelraster:** auf der Startseite ein nummerierter Index (01 bis
+  10), daneben ein Bild, das mit der Zeile wechselt; auf der Leistungsseite zehn
+  Kapitel mit mitlaufender Inhaltsangabe, Bild, „Häufig angewendet bei“ und
+  „Gut zu wissen“, dazu die Schwerpunkte im Team (Vestibular-, Kopfschmerztherapie,
+  Orthopädie).
+- **Neue Seite Praxis:** echte Fotos als Polaroids mit Bildunterschrift,
+  Praxisgeschichte 1989 bis 2025, Haltung der Praxis.
+- **Neue Seite Patienteninfo:** Weg zum Termin, Mitbring-Liste, Rezept-Rechner,
+  Zuzahlung als Formel, acht häufige Fragen.
+- **Körperkarte** zeigt je Bereich passende Leistungen und verlinkt sie.
+- **Hero-Video** im atmenden Rahmen; Zahlen als Typografie statt Karten; ruhigere
+  Abschnittsauszeichnung (Linie und Kursivschrift statt Punkte).
+
+## 5 · Was es seit Version 1 gibt
 
 - Physio-Design in den Praxisfarben (Rot aus dem Logo, Creme, Altrosa), dazu
   Fraunces und Figtree, selbst gehostet; keine Fremd-Requests.

@@ -429,9 +429,12 @@ html.js .rv-d1{transition-delay:.08s}html.js .rv-d2{transition-delay:.16s}html.j
 .numbers span{display:block;margin-top:8px;color:var(--muted);max-width:20em}
 
 /* Polaroids: echte Praxisfotos mit Bildunterschrift */
-.polas{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(18px,3vw,34px);padding:10px 0}
-.pola{width:min(100%,var(--pw,300px));padding:12px 12px 16px;background:#fff;box-shadow:0 18px 40px -24px rgba(60,30,20,.45);transform:rotate(var(--rot,0deg));transition:transform .5s var(--ease)}
-.pola:hover{transform:rotate(0deg) translateY(-4px)}
+.polas{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:clamp(18px,3vw,44px);align-items:start;padding:10px 0}
+.polas[data-n="4"]{--n:4}
+.polas .pola{width:100%}
+.polas .pola:nth-child(even){margin-top:clamp(24px,5vw,72px)}
+.pola{width:min(100%,var(--pw,300px));padding:12px 12px 16px;background:#fff;box-shadow:0 18px 40px -24px rgba(60,30,20,.45);rotate:var(--rot,0deg);transition:rotate .5s var(--ease),opacity 1s var(--ease),transform 1s var(--ease)}
+.pola:hover{rotate:0deg}
 .pola img{width:100%;aspect-ratio:var(--ar,4/5);object-fit:cover}
 .pola figcaption{margin-top:12px;font:italic 400 1.02rem/1.35 var(--serif);color:var(--ink)}
 .pola[data-r="l"]{--rot:-2.2deg}.pola[data-r="r"]{--rot:1.8deg}.pola[data-r="l2"]{--rot:-1deg}.pola[data-r="r2"]{--rot:2.6deg}
@@ -516,6 +519,7 @@ html.js .rv-d1{transition-delay:.08s}html.js .rv-d2{transition-delay:.16s}html.j
   .numbers div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
   .pola-stack{min-height:0;display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
   .pola-stack .pola{position:static}
+  .polas,.polas[data-n="4"]{--n:2}
 }
 @media (max-width:600px){
   .idx a{grid-template-columns:38px minmax(0,1fr);padding:16px 2px}
@@ -524,6 +528,7 @@ html.js .rv-d1{transition-delay:.08s}html.js .rv-d2{transition-delay:.16s}html.j
   .weg li+li{padding-left:0;border-left:0;border-top:1px solid var(--line)}
   .hist{grid-template-columns:1fr 1fr}
   .mitbringen{grid-template-columns:1fr}
-  .pola{--pw:100%!important}
+  .pola-stack .pola{--pw:100%!important}
 }
+@media (max-width:480px){.polas,.polas[data-n="4"]{--n:1}.polas .pola:nth-child(even){margin-top:0}}
 @media print{.hd,.actionbar,.spine,.wave,.mnav{display:none!important}}

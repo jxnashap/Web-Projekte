@@ -52,8 +52,11 @@ REZEPTION = [
     ("Freitag", "5", [("09:00", "12:00")]),
 ]
 
-NAV = [("", "Start"), ("leistungen/", "Leistungen"), ("team/", "Team"), ("fusspflege/", "Fußpflege"),
-       ("karriere/", "Karriere"), ("kontakt/", "Kontakt")]
+NAV = [("leistungen/", "Leistungen"), ("praxis/", "Praxis"), ("team/", "Team"), ("patienteninfo/", "Patienteninfo"),
+       ("fusspflege/", "Fußpflege"), ("karriere/", "Karriere"), ("kontakt/", "Kontakt")]
+
+# KI-Symbolbilder (je 960/1600 px); alle anderen Bilder sind echte Praxisfotos
+KI_BILDER = ["schulter", "uebung", "knie", "stillleben", "lymph", "neuro", "nacken", "waerme", "hausbesuch", "fusspflege"]
 
 ZONEN = ["Kopf und Kiefer", "Nacken", "Schulter", "Rücken", "Ellenbogen und Hand", "Hüfte und Becken", "Knie", "Fuß"]
 
@@ -86,6 +89,7 @@ I = {
     "geraet": svg('<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>'),
     "fuss": svg('<path d="M8.5 21c-2 0-3.5-1.5-3.5-4 0-3 2-5 2.5-8s1-6 4-6 4 3 3.5 6-1.5 4-1.5 6c0 3-1.5 6-5 6Z"/><circle cx="17.5" cy="5" r="1.2"/><circle cx="19.5" cy="8.5" r="1"/>'),
     "herz": svg('<path d="M12 20s-7.5-4.4-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/>'),
+    "haken": svg('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.6 2.5L16 9.5"/>'),
     "team": svg('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 20c.6-3.3 2.9-5 5.5-5s4.9 1.7 5.5 5M14.5 15.3c2.6-.4 5.3 1 6 4.7"/>'),
 }
 
@@ -220,6 +224,7 @@ def header(active):
     def cur(u):
         return ' aria-current="page"' if u == active else ""
     nav = "".join(f'<li><a href="{r(u)}"{cur(u)}>{n}</a></li>' for u, n in NAV)
+    mnav = f'<li><a href="{r("")}"{cur("")}>Start</a></li>' + nav
     return f"""<body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <header class="hd">
@@ -231,7 +236,7 @@ def header(active):
   </div>
 </header>
 <div class="mnav" id="mnav" hidden>
-  <nav aria-label="Mobile Navigation"><ul>{nav}</ul></nav>
+  <nav aria-label="Mobile Navigation"><ul>{mnav}</ul></nav>
   <div class="mnav-meta">
     {btn(TEL_HREF, f"{TEL} anrufen", icon="tel")}
     {btn(r('kontakt/') + '#anfrage', "Termin anfragen", "line")}
@@ -262,7 +267,7 @@ def cta(title, text):
 
 
 def footer():
-    pages = "".join(f'<li><a href="{r(u)}">{n}</a></li>' for u, n in NAV)
+    pages = "".join(f'<li><a href="{r(u)}">{n}</a></li>' for u, n in [("", "Start")] + NAV)
     zeiten = "".join(f"<li>{l}: " + " und ".join(f"{a} bis {b}" for a, b in f) + " Uhr</li>" for l, _, f in REZEPTION)
     return f"""</main>
 <footer class="ft">
@@ -316,28 +321,77 @@ def page(path, active, title, desc, body, noindex=False, ld=None):
 # ------------------------------------------------------------------
 # Inhalte (Originaltexte, für Heilmittelwerbung vorsichtig formuliert)
 # ------------------------------------------------------------------
+# pic: (Bildname, Symbolbild?, Bildunterschrift)
 LEISTUNGEN = [
-    ("kg", "Krankengymnastik / Physiotherapie",
-     "Gezielte Übungen und manuelle Techniken zur Verbesserung von Beweglichkeit, Kraft und Koordination, bei orthopädischen, chirurgischen oder neurologischen Beschwerden."),
-    ("hand", "Manuelle Therapie",
-     "Gezielte Behandlung von Funktionsstörungen der Gelenke, Muskeln und Nerven. Mit speziellen Mobilisationstechniken und sanften Griffen arbeiten wir an Beweglichkeit und Schmerzlinderung, individuell angepasst an Ihre Beschwerden."),
-    ("neuro", "Neurologische Behandlungen",
-     "Für Patientinnen und Patienten mit neurologischen Erkrankungen wie Schlaganfall, Multiple Sklerose, Parkinson oder Nervenschädigungen. Ziel ist die Verbesserung von Bewegungsabläufen, Gleichgewicht, Koordination und Selbstständigkeit im Alltag."),
-    ("tropfen", "Lymphdrainage",
-     "Sanfte Entstauungstherapie bei Schwellungen, zum Beispiel nach Operationen oder bei chronischen Lymphödemen. Auf Wunsch auch täglich, mit anschließender Kompression und Entstauungsübungen. Den Verlauf machen wir mit Messungen sichtbar."),
-    ("massage", "Massagetherapie",
-     "Klassische medizinische Massagen zur Lockerung verspannter Muskulatur und zur Förderung der Durchblutung, etwa bei Verspannungen, Stress oder chronischen Schmerzen."),
-    ("temp", "Wärme- und Kältetherapie",
-     "Gezielte Anwendung von Wärme oder Kälte zur Unterstützung der physiotherapeutischen Behandlung, je nach Beschwerdebild."),
-    ("praevention", "Prävention und Gesundheitsförderung",
-     "Individuelle Trainingsprogramme zur Vorbeugung von Beschwerden, zum Beispiel bei berufsbedingter Belastung, nach Verletzungen oder zur allgemeinen Stabilisierung des Bewegungsapparats."),
-    ("haus", "Hausbesuche (nach Verordnung)",
-     "Wenn Sie aus gesundheitlichen Gründen nicht in die Praxis kommen können, bieten wir die Therapie auch bei Ihnen zu Hause an."),
-    ("becken", "Beckenbodentherapie",
-     "Häufig angewendet bei Beschwerden wie Inkontinenz (Blasen- oder Stuhlinkontinenz), Gebärmuttersenkung, Schmerzen im Beckenbereich oder nachgeburtlichen Veränderungen."),
-    ("geraet", "KG-Gerät",
-     "Krankengymnastik am Gerät ist ein angeleitetes Training an Geräten, das Kraft, Beweglichkeit und Stabilität verbessert."),
+    dict(slug="krankengymnastik", t="Krankengymnastik / Physiotherapie", k="Übungen und manuelle Techniken für Beweglichkeit, Kraft und Koordination.",
+         text="Gezielte Übungen und manuelle Techniken zur Verbesserung von Beweglichkeit, Kraft und Koordination, bei orthopädischen, chirurgischen oder neurologischen Beschwerden.",
+         haeufig=["Rücken- und Gelenkbeschwerden", "nach Operationen und Verletzungen", "Haltungs- und Bewegungsproblemen", "neurologischen Erkrankungen"],
+         ablauf="Zu Beginn sprechen wir über Ihre Beschwerden und Ziele und schauen uns Beweglichkeit und Kraft genau an. Daraus entsteht Ihr Behandlungsplan, ergänzt um Übungen, die Sie auch zu Hause machen können.",
+         meta=["Ärztlich verordnungsfähig"], pic=("uebung", True, "Training mit dem Therapieband")),
+    dict(slug="manuelle-therapie", t="Manuelle Therapie", k="Mobilisation und sanfte Griffe an Gelenken, Muskeln und Nerven.",
+         text="Gezielte Behandlung von Funktionsstörungen der Gelenke, Muskeln und Nerven. Mit speziellen Mobilisationstechniken und sanften Griffen arbeiten wir an Beweglichkeit und Schmerzlinderung, individuell angepasst an Ihre Beschwerden.",
+         haeufig=["eingeschränkter Gelenkbeweglichkeit", "Nacken- und Rückenbeschwerden", "Kopfschmerzen mit Ursache in der Halswirbelsäule", "Beschwerden der Kiefergelenke"],
+         ablauf="Manuelle Therapie setzt eine eigene Weiterbildung voraus. Bei uns behandeln unter anderem beide Inhaberinnen mit dieser Zusatzqualifikation.",
+         meta=["Ärztlich verordnungsfähig", "Zusatzqualifikation im Team"], pic=("schulter", True, "Mobilisation der Schulter")),
+    dict(slug="neurologie", t="Neurologische Behandlungen", k="Für Menschen mit Schlaganfall, MS, Parkinson oder Nervenschädigungen.",
+         text="Für Patientinnen und Patienten mit neurologischen Erkrankungen wie Schlaganfall, Multiple Sklerose, Parkinson oder Nervenschädigungen. Ziel ist die Verbesserung von Bewegungsabläufen, Gleichgewicht, Koordination und Selbstständigkeit im Alltag.",
+         haeufig=["nach einem Schlaganfall", "Multipler Sklerose", "Parkinson", "Schwindel und Gleichgewichtsstörungen"],
+         ablauf="Wir üben, was im Alltag zählt: Aufstehen, Gehen, Gleichgewicht, Greifen. Im Team arbeiten wir unter anderem mit PNF (Propriozeptive Neuromuskuläre Fazilitation) und Vestibulartherapie.",
+         meta=["Ärztlich verordnungsfähig", "Schwerpunkt MS und Parkinson"], pic=("neuro", True, "Gleichgewichtstraining")),
+    dict(slug="lymphdrainage", t="Lymphdrainage", k="Sanfte Entstauung, auf Wunsch täglich, mit Kompression und Messung.",
+         text="Sanfte Entstauungstherapie bei Schwellungen, zum Beispiel nach Operationen oder bei chronischen Lymphödemen. Auf Wunsch auch täglich, mit anschließender Kompression und Entstauungsübungen. Den Verlauf machen wir mit Messungen sichtbar.",
+         haeufig=["Schwellungen nach Operationen", "chronischen Lymphödemen", "Schwellungen nach Verletzungen"],
+         ablauf="Die Griffe sind ruhig und rhythmisch. Im Anschluss legen wir bei Bedarf eine Kompression an und zeigen Ihnen Entstauungsübungen.",
+         meta=["Ärztlich verordnungsfähig", "Auf Wunsch täglich"], pic=("lymph", True, "Lymphdrainage am Unterschenkel")),
+    dict(slug="massage", t="Massagetherapie", k="Klassische medizinische Massage bei Verspannungen und Stress.",
+         text="Klassische medizinische Massagen zur Lockerung verspannter Muskulatur und zur Förderung der Durchblutung, etwa bei Verspannungen, Stress oder chronischen Schmerzen.",
+         haeufig=["Verspannungen im Nacken und Rücken", "stressbedingten Beschwerden", "chronischen Schmerzen"],
+         ablauf="", meta=["Ärztlich verordnungsfähig"], pic=("nacken", True, "Behandlung von Nacken und Schulter")),
+    dict(slug="waerme-kaelte", t="Wärme- und Kältetherapie", k="Ergänzend zur Behandlung, je nach Beschwerdebild.",
+         text="Gezielte Anwendung von Wärme oder Kälte zur Unterstützung der physiotherapeutischen Behandlung, je nach Beschwerdebild.",
+         haeufig=["verspannter Muskulatur (Wärme)", "akuten Reizungen (Kälte)"],
+         ablauf="Wärme- und Kältetherapie sind ergänzende Heilmittel: Sie werden zusammen mit einer anderen Behandlung verordnet, zum Beispiel mit Krankengymnastik oder Massage.",
+         meta=["Als Ergänzung verordnungsfähig"], pic=("waerme", True, "Feucht-warme Auflage")),
+    dict(slug="praevention", t="Prävention und Gesundheitsförderung", k="Trainingsprogramme, bevor Beschwerden entstehen.",
+         text="Individuelle Trainingsprogramme zur Vorbeugung von Beschwerden, zum Beispiel bei berufsbedingter Belastung, nach Verletzungen oder zur allgemeinen Stabilisierung des Bewegungsapparats.",
+         haeufig=["einseitiger Belastung im Beruf", "der Rückkehr zum Sport nach Verletzungen", "dem Wunsch nach mehr Stabilität"],
+         ablauf="Prävention ist keine ärztlich verordnete Leistung. Sprechen Sie uns an, wir beraten Sie zu den Möglichkeiten.",
+         meta=["Ohne Verordnung"], pic=("knie", True, "Übung für Knie und Beinachse")),
+    dict(slug="hausbesuche", t="Hausbesuche (nach Verordnung)", k="Therapie bei Ihnen zu Hause, wenn der Weg in die Praxis nicht geht.",
+         text="Wenn Sie aus gesundheitlichen Gründen nicht in die Praxis kommen können, bieten wir die Therapie auch bei Ihnen zu Hause an.",
+         haeufig=[],
+         ablauf="Voraussetzung ist, dass Ihre Ärztin oder Ihr Arzt auf der Verordnung „Hausbesuch: ja“ angekreuzt hat. Rufen Sie uns an, dann klären wir gemeinsam Zeiten und Anfahrt.",
+         meta=["Nur mit Verordnung"], pic=("hausbesuch", True, "Therapie im eigenen Wohnzimmer")),
+    dict(slug="beckenboden", t="Beckenbodentherapie", k="Behutsam und in geschütztem Rahmen.",
+         text="Häufig angewendet bei Beschwerden wie Inkontinenz (Blasen- oder Stuhlinkontinenz), Gebärmuttersenkung, Schmerzen im Beckenbereich oder nachgeburtlichen Veränderungen.",
+         haeufig=[],
+         ablauf="Viele sprechen nicht gern über diese Beschwerden. Das müssen Sie bei uns auch nicht ausführlich: Ein kurzer Hinweis bei der Terminvereinbarung genügt, alles Weitere besprechen wir in Ruhe im Behandlungsraum.",
+         meta=["Ärztlich verordnungsfähig", "Schwerpunkt im Team"], pic=None),
+    dict(slug="kg-geraet", t="KG-Gerät", k="Angeleitetes Training an Geräten in unserem Trainingsraum.",
+         text="Krankengymnastik am Gerät ist ein angeleitetes Training an Geräten, das Kraft, Beweglichkeit und Stabilität verbessert.",
+         haeufig=["dem Wiederaufbau von Kraft nach Operationen", "Rückenbeschwerden", "dem Wunsch nach mehr Stabilität im Alltag"],
+         ablauf="Trainiert wird in unserem eigenen Trainingsraum mit Seilzuggeräten, Kletterwand und Kleingeräten, unter Anleitung und mit einem Plan, der zu Ihnen passt.",
+         meta=["Ärztlich verordnungsfähig"], pic=("geraeteraum", False, "Unser Trainingsraum")),
 ]
+LMAP = {x["slug"]: x for x in LEISTUNGEN}
+
+SCHWERPUNKTE = [
+    ("Vestibulartherapie", "Bei Schwindel- und Gleichgewichtsstörungen. Mit gezielten Übungen für Augen, Kopf und Gleichgewicht.", "Maren Reinicke, spezialisiert seit vier Jahren"),
+    ("Kopfschmerztherapie", "Viele Formen von Kopf- und Gesichtsschmerzen haben muskuläre oder funktionelle Ursachen, etwa im Bereich der Halswirbelsäule oder der Kiefergelenke.", "Lydia Fox, Manualtherapeutin"),
+    ("Orthopädie, ganzheitlich", "Orthopädische Schwerpunkte unter ganzheitlichen Gesichtspunkten, zum Beispiel Tennisarm und Schulterbeschwerden.", "Maren Reinicke"),
+]
+
+# Körperkarte: Bereich → (Satz, verlinkte Leistungen)
+ZONEN_INFO = {
+    "Kopf und Kiefer": ("Kopf- und Gesichtsschmerzen haben oft Ursachen in der Halswirbelsäule oder den Kiefergelenken. Bei Schwindel kann Vestibulartherapie infrage kommen.", ["manuelle-therapie", "neurologie"]),
+    "Nacken": ("Verspannungen und Bewegungseinschränkungen im Nacken behandeln wir häufig mit manueller Therapie, Massage und Wärme.", ["manuelle-therapie", "massage", "waerme-kaelte"]),
+    "Schulter": ("Schulterbeschwerden sind einer der orthopädischen Schwerpunkte in unserem Team.", ["manuelle-therapie", "krankengymnastik", "kg-geraet"]),
+    "Rücken": ("Bei Rückenbeschwerden kombinieren wir oft Übungen, manuelle Techniken und Training am Gerät.", ["krankengymnastik", "manuelle-therapie", "kg-geraet"]),
+    "Ellenbogen und Hand": ("Der Tennisarm gehört zu den orthopädischen Schwerpunkten im Team.", ["manuelle-therapie", "krankengymnastik"]),
+    "Hüfte und Becken": ("Neben Hüftbeschwerden behandeln wir auch Beschwerden des Beckenbodens, behutsam und in geschütztem Rahmen.", ["beckenboden", "krankengymnastik"]),
+    "Knie": ("Nach Operationen oder Verletzungen am Knie geht es oft um Beweglichkeit, Schwellung und Kraft.", ["krankengymnastik", "lymphdrainage", "kg-geraet"]),
+    "Fuß": ("Bei Schwellungen kann Lymphdrainage helfen. Für die Pflege der Füße gibt es unsere Fußpflege.", ["lymphdrainage", "krankengymnastik"]),
+}
 
 LD = {
     "@context": "https://schema.org", "@type": "MedicalBusiness", "name": NAME, "url": BASE_IDN,
@@ -351,14 +405,37 @@ LD = {
         {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday"], "opens": "09:00", "closes": "12:00"}],
 }
 
+GESCHICHTE = [("1989", "Maren Reinicke beginnt in der Praxis Sabine Jansen in der Königstraße."),
+              ("1993", "Sie übernimmt die Praxis."),
+              ("1998", "Gründung der Praxisgemeinschaft mit Matthias Germer und Oliver Haase."),
+              ("2018", "Praxisgemeinschaft mit Oliver Haase."),
+              ("2025", "Lydia Fox wird Mitinhaberin. Seitdem: Reinicke und Fox.")]
 
-def svc_cards(items, n=None):
-    return "".join(f"""<article class="svc rv rv-d{i % 3 + 1}"><span class="svc-ico">{I[ic]}</span><h3>{t}</h3><p>{p}</p></article>"""
-                   for i, (ic, t, p) in enumerate(items[:n] if n else items))
+
+def pic_src(name):
+    multi = name in KI_BILDER
+    return r(f"assets/img/{name}-960.webp" if multi else f"assets/img/{name}.webp")
+
+
+def idx_home():
+    """Nummerierte Zeilen statt Kacheln; daneben ein Bild, das mitläuft."""
+    rows, pics, seen = [], [], []
+    for i, x in enumerate(LEISTUNGEN, 1):
+        name, sym, cap = x["pic"] or ("stillleben", True, "Ruhe vor der Behandlung")
+        rows.append(f'<li><a href="{r("leistungen/")}#{x["slug"]}" data-pic="{name}" data-cap="{cap}" data-sym="{1 if sym else 0}">'
+                    f'<span class="n">{i:02d}</span><span class="t">{x["t"]}</span>{I["pfeil"]}<span class="k">{x["k"]}</span></a></li>')
+        if name not in seen:
+            seen.append(name)
+            on = ' class="is-on"' if not pics else ""
+            pics.append(f'<img{on} data-name="{name}" src="{pic_src(name)}" alt="" width="960" height="640" loading="lazy" decoding="async">')
+    first = LEISTUNGEN[0]["pic"]
+    return f"""<div class="idx-wrap">
+  <ol class="idx rv" data-idx>{''.join(rows)}</ol>
+  <div class="idx-pic" aria-hidden="true"><figure data-idx-pic>{''.join(pics)}<span class="sym">Symbolbild</span></figure><p data-idx-cap>{first[2]}</p></div>
+</div>"""
 
 
 def bodymap():
-    # stilisierte Figur (Vorderansicht), Bereiche als Knöpfe
     Z = {"Kopf und Kiefer": (150, 52), "Nacken": (150, 104), "Schulter": (104, 128), "Rücken": (150, 190),
          "Ellenbogen und Hand": (66, 236), "Hüfte und Becken": (150, 272), "Knie": (124, 384), "Fuß": (176, 478)}
     zones = "".join(
@@ -372,15 +449,20 @@ def bodymap():
              '<path class="silh" d="M210 120c16 6 22 22 24 40l6 70c2 16-2 28-8 34-6-2-10-14-12-28l-10-72Z"/>'
              '<path class="silh" d="M104 276h92c4 30 2 70-4 110l-10 86c-2 12-18 12-20 0l-10-112-10 112c-2 12-18 12-20 0l-10-86c-6-40-8-80-8-110Z"/>')
     base = r("kontakt/")
+    infos = "".join(
+        f'<div class="zone-info" data-zone-info="{z}" hidden><p>{satz}</p><ul>'
+        + "".join(f'<li><a href="{r("leistungen/")}#{s}">{LMAP[s]["t"].split(" (")[0]}</a></li>' for s in links)
+        + "</ul></div>" for z, (satz, links) in ZONEN_INFO.items())
     return f"""<div class="bodymap" data-bodymap>
   <svg class="body-svg rv" viewBox="0 0 300 520" role="group" aria-label="Körperkarte: Bereich auswählen">{figur}{zones}</svg>
   <div>
     {eyebrow("Wo zwickt es?")}
     <h2 class="rv rv-d1">Zeigen Sie uns, <em>wo es wehtut.</em></h2>
-    <p class="lead rv rv-d2">Tippen Sie auf die Stelle, die Ihnen Beschwerden macht. Wir übernehmen den Bereich in Ihre Anfrage, damit wir uns gut auf Sie vorbereiten können.</p>
+    <p class="lead rv rv-d2">Tippen Sie auf die Stelle, die Ihnen Beschwerden macht. Wir zeigen Ihnen, welche Behandlungen dort häufig angewendet werden, und übernehmen den Bereich in Ihre Anfrage.</p>
     <div class="zones-list rv rv-d3">{''.join(f'<button type="button" data-zone="{z}" aria-pressed="false">{z}</button>' for z in ZONEN)}</div>
-    <div class="zone-out" hidden aria-live="polite"><p>Ausgewählt: <strong></strong></p>
+    <div class="zone-out" hidden aria-live="polite"><p>Ausgewählt: <strong></strong></p>{infos}
       <div class="btn-row" style-mt0><a class="btn btn-red" data-zone-go data-base="{base}" href="{base}#anfrage">Mit diesem Bereich anfragen{I["pfeil"]}</a></div></div>
+    <p class="small rv" style-mt>Die Auswahl ersetzt keine Untersuchung. Welche Behandlung für Sie passt, entscheiden Ihre Ärztin oder Ihr Arzt und wir gemeinsam mit Ihnen.</p>
   </div>
 </div>"""
 
@@ -396,7 +478,7 @@ def rezept():
       <li><strong>Termin vereinbaren</strong>Telefonisch, per E-Mail oder über das Formular.</li>
       <li><strong>Behandlung beginnen</strong>Bitte bringen Sie die Verordnung zum ersten Termin mit.</li>
     </ol>
-    <p class="small rv" style-mt>Quelle: Heilmittel-Richtlinie, § 15. Im Zweifel rufen Sie uns einfach an.</p>
+    <p class="small rv" style-mt>Quelle: Heilmittel-Richtlinie, § 15. Mehr dazu in der <a class="link" href="{r('patienteninfo/')}">Patienteninfo</a>.</p>
   </div>
   <div>
     <div class="field"><label for="rz-datum">Ausgestellt am</label><input id="rz-datum" type="date"></div>
@@ -421,21 +503,32 @@ def atem():
 </div>"""
 
 
+def pola(name, cap, alt, r_="l", w_="", ar="", multi=False, ww=588, hh=564):
+    attrs = f' data-r="{r_}"' + (f' data-w="{w_}"' if w_ else "") + (f' data-ar="{ar}"' if ar else "")
+    return f'<figure class="pola rv"{attrs}>{img(name, alt, multi=multi, w=ww, h=hh)}<figcaption>{cap}</figcaption></figure>'
+
+
+def hist():
+    return '<ol class="hist">' + "".join(f'<li class="rv rv-d{min(i, 4)}"><b>{j}</b><span>{t}</span></li>' for i, (j, t) in enumerate(GESCHICHTE)) + "</ol>"
+
+
 def home():
     jahre = int(TODAY[:4]) - SEIT
     return f"""<section class="hero">
   {wave()}
   <div class="wrap hero-grid">
     <div>
-      {eyebrow(f"Physiotherapie in Lübeck seit {SEIT}")}
+      {eyebrow(f"Physiotherapie in der Lübecker Altstadt, seit {SEIT}")}
       <h1 class="rv rv-d1">So beweglich <em>wie ein Fuchs.</em></h1>
       <p class="lead rv rv-d2">Physiotherapie für Ihr Wohlbefinden. Wir begleiten Sie mit individuell abgestimmten Behandlungen auf dem Weg zu mehr Beweglichkeit, Schmerzfreiheit und Lebensqualität.</p>
       <div class="btn-row rv rv-d3">{btn(r('kontakt/') + '#anfrage', "Termin anfragen")}{btn(r('leistungen/'), "Unsere Leistungen", "line")}</div>
       <p class="status rv rv-d4" data-open data-state="closed"><span data-open-text>Rezeption</span></p>
     </div>
-    <div class="hero-art rv rv-d2">
-      <figure class="blob">{img("schulter", "Physiotherapeut behandelt die Schulter eines Patienten auf der Liege", "(min-width: 860px) 45vw, 90vw", lazy=False)}</figure>
-      <span class="sym">Symbolbild</span>
+    <div class="hero-art rv rv-d2" data-video>
+      <figure class="blob"><video autoplay muted loop playsinline preload="auto" poster="{r('assets/img/schulter-960.webp')}" aria-label="Symbolvideo: Behandlung einer Schulter">
+        <source src="{r('assets/video/hero.webm')}" type="video/webm"><source src="{r('assets/video/hero.mp4')}" type="video/mp4"></video></figure>
+      <span class="sym">Symbolvideo</span>
+      <button class="vid-btn" type="button" aria-pressed="false" aria-label="Video anhalten">{svg('<path d="M9 5v14M15 5v14"/>', ' class="pause"')}{svg('<path d="M8 5.5v13l11-6.5Z"/>', ' class="play"')}</button>
       <div class="hero-badge"><div><strong>seit {SEIT}</strong><span>in der Königstraße<br>in der Altstadt</span></div></div>
     </div>
   </div>
@@ -445,38 +538,37 @@ def home():
 <section class="sec sec-soft">
   <div class="wrap split">
     <div class="prose">
-      {eyebrow("Unsere Praxis")}
-      <h2 class="rv rv-d1">Bewegung bedeutet <em>Lebensqualität.</em></h2>
-      <p class="lead rv rv-d2">Schmerzen, Verspannungen oder Bewegungseinschränkungen können den Alltag erheblich beeinträchtigen. Genau hier setzen wir an.</p>
-      <p class="rv rv-d3">Dabei stehen Ihre persönlichen Bedürfnisse und Ihre Lebensqualität im Mittelpunkt. Wir kombinieren fachliche Kompetenz mit einer ganzheitlichen Sichtweise und entwickeln gemeinsam mit Ihnen einen nachhaltigen Therapieplan, der zu Ihrem Alltag passt.</p>
-      <div class="btn-row rv rv-d4">{btn(r('team/'), "Unser Team")}</div>
+      <h2 class="rv">Bewegung bedeutet <em>Lebensqualität.</em></h2>
+      <p class="lead rv rv-d1" style-mt>Schmerzen, Verspannungen oder Bewegungseinschränkungen können den Alltag erheblich beeinträchtigen. Genau hier setzen wir an.</p>
+      <p class="rv rv-d2">Dabei stehen Ihre persönlichen Bedürfnisse und Ihre Lebensqualität im Mittelpunkt. Wir kombinieren fachliche Kompetenz mit einer ganzheitlichen Sichtweise und entwickeln gemeinsam mit Ihnen einen nachhaltigen Therapieplan, der zu Ihrem Alltag passt.</p>
+      <div class="btn-row rv rv-d3">{btn(r('praxis/'), "Unsere Praxis")}{btn(r('team/'), "Das Team", "line")}</div>
     </div>
-    <figure class="media r43 rv">{img("inhaberinnen", "Die Inhaberinnen Lydia Fox und Maren Reinicke in der Praxis", multi=False, w=528, h=300)}</figure>
+    <div class="pola-stack">
+      {pola("inhaberinnen", "Lydia Fox und Maren Reinicke", "Die Inhaberinnen Lydia Fox und Maren Reinicke in der Praxis", "l", ar="quer", ww=528, hh=300)}
+      {pola("behandlungsraum", "Mit Blick über die Altstadt", "Behandlungsraum mit Liege und Blick auf einen Kirchturm", "r", ar="q")}
+    </div>
   </div>
 </section>
 {welle("zu-cream")}
 
 <section class="sec" style-pt0>
-  <div class="wrap">
-    <div class="facts">
-      <div class="fact rv"><strong>{jahre}</strong><span>Jahre Physiotherapie in der Königstraße, seit {SEIT}</span></div>
-      <div class="fact rv rv-d1"><strong>6</strong><span>erfahrene Therapeutinnen und Therapeuten mit unterschiedlichen Schwerpunkten</span></div>
-      <div class="fact rv rv-d2"><strong>3</strong><span>freundliche Rezeptionistinnen für Termine und Ihre Fragen</span></div>
-    </div>
+  <div class="wrap numbers">
+    <div class="rv"><strong>{jahre}</strong><span>Jahre Praxisgemeinschaft in der Königstraße, seit {SEIT}</span></div>
+    <div class="rv rv-d1"><strong>6</strong><span>Therapeutinnen und Therapeuten mit unterschiedlichen Schwerpunkten</span></div>
+    <div class="rv rv-d2"><strong>3</strong><span>Rezeptionistinnen für Termine und Ihre Fragen</span></div>
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" style-pt0>
   <div class="wrap">
     <div class="sec-head">
       <div>
-        {eyebrow("Unsere Hauptleistungen")}
-        <h2 class="rv rv-d1">Individuell. Kompetent. <em>Menschlich.</em></h2>
-        <p class="lead rv rv-d2">Egal, ob Sie akute Beschwerden haben oder langfristig etwas für Ihre Gesundheit tun möchten: Wir begleiten Sie mit Fachwissen, Erfahrung und Empathie.</p>
+        <h2 class="rv">Zehn Wege zu <em>mehr Beweglichkeit.</em></h2>
+        <p class="lead rv rv-d1">Egal, ob Sie akute Beschwerden haben oder langfristig etwas für Ihre Gesundheit tun möchten: Wir begleiten Sie mit Fachwissen, Erfahrung und Empathie.</p>
       </div>
-      <div class="rv">{btn(r('leistungen/'), "Alle Leistungen", "line")}</div>
+      <div class="rv">{btn(r('leistungen/'), "Alle Leistungen im Detail", "line")}</div>
     </div>
-    <div class="services">{svc_cards(LEISTUNGEN, 6)}</div>
+    {idx_home()}
   </div>
 </section>
 
@@ -490,6 +582,13 @@ def home():
   <div class="wrap">{rezept()}</div>
 </section>
 
+<section class="band">
+  <div class="wrap">
+    <blockquote class="rv">Was uns verbindet, ist die Freude an unserer Arbeit und das gemeinsame Ziel, Ihre Lebensqualität zu verbessern.</blockquote>
+    <cite class="rv rv-d1">Das Team der Physiotherapie Königstraße</cite>
+  </div>
+</section>
+
 {welle("zu-red")}
 <section class="sec sec-red">
   <div class="wrap">{atem()}</div>
@@ -498,45 +597,75 @@ def home():
 <section class="sec">
   <div class="wrap">
     <div class="sec-head"><div>
-      {eyebrow("Unsere Räume")}
-      <h2 class="rv rv-d1">Mitten in der <em>Lübecker Altstadt.</em></h2>
-      <p class="lead rv rv-d2">Helle Behandlungsräume mit Blick über die Dächer der Altstadt und ein eigener Trainingsbereich für die Krankengymnastik am Gerät.</p>
+      <h2 class="rv">Seit 1989 in der <em>Königstraße.</em></h2>
+      <p class="lead rv rv-d1">Aus einer Anstellung wurde eine Praxis, aus der Praxis eine Gemeinschaft.</p>
+    </div><div class="rv">{btn(r('praxis/'), "Zur Praxis", "line")}</div></div>
+    {hist()}
+  </div>
+</section>
+
+<section class="sec sec-soft">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2 class="rv">Mitten in der <em>Lübecker Altstadt.</em></h2>
+      <p class="lead rv rv-d1">Helle Behandlungsräume mit Blick über die Dächer und ein eigener Trainingsraum für die Krankengymnastik am Gerät.</p>
     </div></div>
-    <div class="gallery">
-      <figure class="media rv">{img("behandlungsraum", "Behandlungsraum mit Liege und Blick auf einen Kirchturm der Altstadt", multi=False, w=588, h=564)}</figure>
-      <figure class="media rv rv-d1">{img("geraeteraum", "Trainingsraum mit Seilzuggeräten, Kletterwand und Gymnastikball", multi=False, w=588, h=870)}</figure>
-      <figure class="media rv rv-d2">{img("wartebereich", "Wartebereich der Praxis mit Rezeption", multi=False, w=588, h=418)}</figure>
+    <div class="polas">
+      {pola("geraeteraum", "Der Trainingsraum", "Trainingsraum mit Seilzuggeräten, Kletterwand und Gymnastikball", "l", "s", ww=588, hh=870)}
+      {pola("wartebereich", "Ankommen an der Rezeption", "Wartebereich der Praxis mit Rezeption", "r2", "l", "quer", ww=588, hh=418)}
+      {pola("kirche", "Der Blick aus dem Fenster", "Kirchturm der Lübecker Altstadt im Abendlicht", "r", "s", ww=528, hh=704)}
     </div>
   </div>
 </section>
 """ + cta("Bereit für mehr <em>Beweglichkeit?</em>", "Rufen Sie uns an oder schreiben Sie uns. Unsere Rezeption ist Montag bis Donnerstag von 9 bis 12 und 14 bis 18&nbsp;Uhr besetzt, freitags von 9 bis 12&nbsp;Uhr.")
 
 
+def kapitel(i, x):
+    fig = ""
+    if x["pic"]:
+        name, sym, cap = x["pic"]
+        if name in KI_BILDER:
+            im = img(name, cap, "(min-width: 860px) 32vw, 100vw")
+        else:
+            im = img(name, cap, multi=False, w=588, h=870)
+        cls = "rv rv-d2" + (" hoch" if name == "geraeteraum" else "")
+        fig = f'<figure class="{cls}">{im}<figcaption>{cap}{" · Symbolbild" if sym else ""}</figcaption></figure>'
+    haeufig = ("<h3>Häufig angewendet bei</h3><ul>" + "".join(f"<li>{h}</li>" for h in x["haeufig"]) + "</ul>") if x["haeufig"] else ""
+    ablauf = f'<h3>Gut zu wissen</h3><p>{x["ablauf"]}</p>' if x["ablauf"] else ""
+    meta = '<p class="meta">' + "".join(f"<span>{m}</span>" for m in x["meta"]) + "</p>"
+    alt = " alt" if i % 2 == 0 and fig else ""
+    body_cls = "kap-body" if fig else "kap-body ohne"
+    return f"""<article class="kap{alt}" id="{x['slug']}">
+  <div class="kap-head rv"><span class="n">{i:02d}</span><h2>{x['t']}</h2></div>
+  <div class="{body_cls}">
+    <div class="rv rv-d1"><p class="lead">{x['text']}</p>{meta}{haeufig}{ablauf}</div>
+    {fig}
+  </div>
+</article>"""
+
+
 def leistungen():
-    return phero("Leistungen", "Dienstleistungen", "Unsere Leistungen <em>im Überblick.</em>",
+    nav = "".join(f'<li><a href="#{x["slug"]}"><span>{i:02d}</span>{x["t"].split(" (")[0]}</a></li>' for i, x in enumerate(LEISTUNGEN, 1))
+    kap = "".join(kapitel(i, x) for i, x in enumerate(LEISTUNGEN, 1))
+    schwer = "".join(f'<article class="rv rv-d{i}"><h3>{t}</h3><p>{p}</p><p class="wer">{w}</p></article>' for i, (t, p, w) in enumerate(SCHWERPUNKTE, 1))
+    return phero("Leistungen", "Dienstleistungen", "Unsere Leistungen <em>im Detail.</em>",
                  "In unserer Praxis stehen Sie als Mensch im Mittelpunkt. Mit einem individuell abgestimmten Behandlungsplan unterstützen wir Sie dabei, Ihre Beweglichkeit zu verbessern, Schmerzen zu lindern und Ihre Lebensqualität nachhaltig zu steigern.") + f"""
 <section class="sec" style-pt0>
-  <div class="wrap">
-    <div class="services">{svc_cards(LEISTUNGEN)}</div>
-    <p class="small rv" style-mt>Unser erfahrenes Team bietet Ihnen ein breites Spektrum an physiotherapeutischen Leistungen: fundiert, persönlich und wirkungsvoll. Ergänzend bieten wir eine <a class="link" href="{r('fusspflege/')}">medizinische Fußpflege</a> an.</p>
+  <div class="wrap lx">
+    <nav class="lx-nav" aria-label="Leistungen" data-lx-nav><p>Inhalt</p><ol>{nav}</ol></nav>
+    <div>{kap}
+      <p class="small rv" style-mt>Ergänzend bieten wir eine <a class="link" href="{r('fusspflege/')}">medizinische Fußpflege</a> an. „Ärztlich verordnungsfähig“ heißt: Die Leistung steht im Heilmittelkatalog und kann von Ihrer Ärztin oder Ihrem Arzt verordnet werden.</p>
+    </div>
   </div>
 </section>
 
 <section class="sec sec-soft">
-  <div class="wrap split">
-    <figure class="media r43 rv">{img("uebung", "Patientin trainiert mit einem Therapieband, die Therapeutin stützt den Ellenbogen", "(min-width: 860px) 50vw, 100vw")}{symbol_caption()}</figure>
-    <div class="prose">
-      {eyebrow("Schwerpunkte im Team")}
-      <h2 class="rv rv-d1">Spezialisiert, <em>wo es zählt.</em></h2>
-      <ul class="rv rv-d2">
-        <li>Vestibulartherapie bei Schwindel- und Gleichgewichtsstörungen</li>
-        <li>Kopfschmerztherapie, zum Beispiel bei Ursachen im Bereich der Halswirbelsäule oder der Kiefergelenke</li>
-        <li>Neurologische Behandlungen, insbesondere bei MS und Parkinson</li>
-        <li>Beckenbodentraining und Therapie bei Inkontinenzsymptomatiken</li>
-        <li>Orthopädische Schwerpunkte unter ganzheitlichen Gesichtspunkten, etwa Tennisarm und Schulterbeschwerden</li>
-      </ul>
-      <div class="btn-row rv rv-d3">{btn(r('team/'), "Zum Team")}</div>
-    </div>
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2 class="rv">Spezialisiert, <em>wo es zählt.</em></h2>
+      <p class="lead rv rv-d1">Neben den allgemeinen physiotherapeutischen Leistungen gibt es im Team besondere Schwerpunkte.</p>
+    </div><div class="rv">{btn(r('team/'), "Zum Team", "line")}</div></div>
+    <div class="schwer">{schwer}</div>
   </div>
 </section>
 
@@ -544,6 +673,135 @@ def leistungen():
   <div class="wrap">{rezept()}</div>
 </section>
 """ + cta("Fragen zu einer <em>Behandlung?</em>", "Wir beraten Sie gern persönlich, am Telefon oder vor Ort in der Königstraße 97–99.")
+
+
+def praxis():
+    return phero("Praxis", "Unsere Praxis", "Ein Ort zum <em>Durchatmen.</em>",
+                 "Helle Räume über den Dächern der Lübecker Altstadt, ein eigener Trainingsraum und ein Team, das sich Zeit nimmt. Seit 1998 als Praxisgemeinschaft, in der Königstraße schon seit 1989.") + f"""
+<section class="sec" style-pt0>
+  <div class="wrap polas" data-n="4">
+    {pola("behandlungsraum", "Behandlungsraum mit Blick auf die Kirchtürme", "Behandlungsraum mit Liege und Blick auf einen Kirchturm der Altstadt", "l", "l", "q")}
+    {pola("geraeteraum", "Training mit Seilzug, Kletterwand und Ball", "Trainingsraum mit Seilzuggeräten, Kletterwand und Gymnastikball", "r", "s", ww=588, hh=870)}
+    {pola("wartebereich", "Hier nimmt Sie die Rezeption in Empfang", "Wartebereich der Praxis mit Rezeption", "l2", "", "quer", ww=588, hh=418)}
+    {pola("kirche", "Die Aussicht gibt es gratis dazu", "Kirchturm der Lübecker Altstadt im Abendlicht", "r2", "s", ww=528, hh=704)}
+  </div>
+</section>
+
+<section class="sec sec-soft">
+  <div class="wrap">
+    <div class="sec-head"><div>
+      <h2 class="rv">Eine Praxis mit <em>Geschichte.</em></h2>
+      <p class="lead rv rv-d1">Was 1989 mit einer Anstellung begann, ist heute die Praxisgemeinschaft Reinicke und Fox.</p>
+    </div></div>
+    {hist()}
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap split">
+    <div class="prose">
+      <h2 class="rv">Individuell. Kompetent. <em>Menschlich.</em></h2>
+      <p class="lead rv rv-d1" style-mt>In unserer Praxis stehen Sie als Mensch im Mittelpunkt.</p>
+      <p class="rv rv-d2">Wir kombinieren fachliche Kompetenz mit einer ganzheitlichen Sichtweise und entwickeln gemeinsam mit Ihnen einen nachhaltigen Therapieplan, der zu Ihrem Alltag passt. Durch regelmäßige Fort- und Weiterbildungen bleiben wir auf dem neuesten Stand.</p>
+      <p class="rv rv-d3">Sechs Therapeutinnen und Therapeuten und drei Rezeptionistinnen sorgen dafür, dass vom ersten Anruf an alles reibungslos läuft.</p>
+      <div class="btn-row rv rv-d4">{btn(r('team/'), "Das Team kennenlernen")}{btn(r('leistungen/'), "Leistungen", "line")}</div>
+    </div>
+    <figure class="pola rv" data-r="r" data-w="l" data-ar="quer">{img("inhaberinnen", "Die Inhaberinnen Lydia Fox und Maren Reinicke", multi=False, w=528, h=300)}<figcaption>Maren Reinicke und Lydia Fox, die Inhaberinnen</figcaption></figure>
+  </div>
+</section>
+
+{welle("zu-red")}
+<section class="sec sec-red">
+  <div class="wrap">{atem()}</div>
+</section>
+""" + cta("Lernen Sie uns <em>kennen.</em>", "Am einfachsten bei Ihrem ersten Termin. Wir freuen uns auf Sie in der Königstraße 97–99.")
+
+
+def patienteninfo():
+    mit = [("Ihre Verordnung", "Das Original, unterschrieben von Ihrer Ärztin oder Ihrem Arzt."),
+           ("Ihren Befreiungsausweis", "Falls Sie von der Zuzahlung befreit sind."),
+           ("Befunde und Berichte", "Zum Beispiel OP-Berichte oder Röntgenbefunde, falls vorhanden."),
+           ("Bequeme Kleidung", "In der Sie sich gut bewegen können."),
+           ("Ein großes Handtuch", "Für die Liege."),
+           ("Etwas Zeit", "Kommen Sie gern ein paar Minuten früher.")]
+    mit_html = "".join(f'<li>{I["haken"]}<span><strong>{t}</strong><br>{p}</span></li>' for t, p in mit)
+    faq = [
+        ("Wie lange ist meine Verordnung gültig?",
+         "Die Behandlung muss innerhalb von 28 Kalendertagen nach Ausstellung beginnen. Ist „dringlicher Behandlungsbedarf“ angekreuzt, innerhalb von 14 Tagen. Wird die Behandlung länger als 14 Kalendertage unterbrochen, verliert die Verordnung in der Regel ihre Gültigkeit; Ausnahmen gibt es zum Beispiel bei Krankheit oder Urlaub, wenn sie begründet sind. Sprechen Sie uns im Zweifel an."),
+        ("Brauche ich für jede Behandlung ein Rezept?",
+         "Für Leistungen, die Ihre Krankenkasse übernehmen soll, brauchen Sie eine ärztliche Verordnung. Präventionsangebote sind keine verordneten Leistungen; dazu beraten wir Sie gern persönlich."),
+        ("Was kostet mich die Behandlung als gesetzlich Versicherte oder Versicherter?",
+         "Erwachsene zahlen eine gesetzliche Zuzahlung: 10 Prozent der Behandlungskosten und 10 Euro je Verordnung. Kinder und Jugendliche unter 18 Jahren sind von der Zuzahlung für Heilmittel befreit. Die Zuzahlung zahlen Sie bei uns in der Praxis."),
+        ("Kann ich mich von der Zuzahlung befreien lassen?",
+         "Ja, wenn Ihre Zuzahlungen im Jahr die Belastungsgrenze erreichen: 2 Prozent Ihrer jährlichen Bruttoeinnahmen zum Lebensunterhalt, bei schwerwiegend chronisch Kranken 1 Prozent. Die Befreiung beantragen Sie bei Ihrer Krankenkasse. Legen Sie uns den Befreiungsausweis einfach vor."),
+        ("Kommen Sie auch zu mir nach Hause?",
+         "Ja, wenn Ihre Ärztin oder Ihr Arzt auf der Verordnung „Hausbesuch: ja“ angekreuzt hat. Rufen Sie uns an, dann stimmen wir Zeiten und Anfahrt ab."),
+        ("Ich bin privat versichert oder möchte selbst zahlen. Geht das?",
+         "Sprechen Sie uns an. Wir erklären Ihnen gern, wie die Abrechnung in Ihrem Fall abläuft."),
+        ("Was ist, wenn ich einen Termin nicht wahrnehmen kann?",
+         "Bitte sagen Sie so früh wie möglich ab, telefonisch während der Rezeptionszeiten oder per E-Mail. So können wir den Termin an jemand anderen vergeben."),
+    ]
+    faq_html = "".join(f"<details class=\"rv\"><summary>{q}</summary><div><p>{a}</p></div></details>" for q, a in faq)
+    return phero("Patienteninfo", "Gut vorbereitet", "Alles für Ihren <em>ersten Termin.</em>",
+                 "Von der Verordnung bis zur Zuzahlung: Hier finden Sie, was Sie vor Ihrer Behandlung wissen sollten. Und wenn doch eine Frage offen bleibt, ruft man am besten kurz an.") + f"""
+<section class="sec" style-pt0>
+  <div class="wrap">
+    <h2 class="rv">So kommen Sie <em>zu uns.</em></h2>
+    <ol class="weg rv rv-d1" style-mt2>
+      <li><strong>Verordnung holen</strong><p>Ihre Ärztin oder Ihr Arzt stellt eine Heilmittelverordnung aus.</p></li>
+      <li><strong>Termin vereinbaren</strong><p>Telefonisch unter {TEL}, per E-Mail oder über das Anfrageformular, am besten gleich nach dem Arztbesuch.</p></li>
+      <li><strong>Erster Termin</strong><p>Wir sprechen über Ihre Beschwerden und schauen uns Beweglichkeit und Kraft an.</p></li>
+      <li><strong>Behandlungsserie</strong><p>Die verordneten Termine folgen in einem Rhythmus, der zu Ihrer Verordnung passt.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec sec-soft">
+  <div class="wrap split top">
+    <div>
+      <h2 class="rv">Was Sie <em>mitbringen.</em></h2>
+      <ul class="mitbringen rv rv-d1">{mit_html}</ul>
+    </div>
+    <figure class="pola rv" data-r="r" data-w="l" data-ar="q">{img("wartebereich", "Wartebereich der Praxis mit Rezeption", multi=False, w=588, h=418)}<figcaption>Hier geht es los: unsere Rezeption</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">{rezept()}</div>
+</section>
+
+<section class="sec sec-soft">
+  <div class="wrap kosten">
+    <div>
+      <h2 class="rv">Die gesetzliche <em>Zuzahlung.</em></h2>
+      <p class="lead rv rv-d1" style-mt>Gesetzlich Versicherte ab 18 Jahren beteiligen sich an den Kosten für Heilmittel. Die Regel ist einfach:</p>
+      <p class="rv rv-d2">Die Zuzahlung fällt einmal pro Verordnung an, nicht pro Termin, plus ein Anteil an den Behandlungskosten. Wer im Jahr die Belastungsgrenze erreicht, kann sich bei der Krankenkasse befreien lassen.</p>
+      <p class="quelle rv">Quellen: § 32 Abs. 2 und § 61 SGB V (Zuzahlung), § 62 SGB V (Belastungsgrenze). Für Ihre persönliche Belastungsgrenze ist Ihre Krankenkasse zuständig.</p>
+    </div>
+    <div class="formel rv rv-d1">
+      <p class="gl"><b>10&nbsp;%</b><i>der Kosten</i><span>+</span><b>10&nbsp;€</b><i>je Verordnung</i></p>
+      <dl>
+        <dt>Unter 18</dt><dd>keine Zuzahlung für Heilmittel</dd>
+        <dt>Belastungsgrenze</dt><dd>2&nbsp;% der jährlichen Bruttoeinnahmen zum Lebensunterhalt</dd>
+        <dt>Chronisch krank</dt><dd>1&nbsp;% bei schwerwiegender chronischer Erkrankung</dd>
+        <dt>Befreit?</dt><dd>Befreiungsausweis der Krankenkasse bitte vorlegen</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap split top">
+    <div>
+      <h2 class="rv">Häufige <em>Fragen.</em></h2>
+      <p class="lead rv rv-d1" style-mt>Ihre Frage ist nicht dabei? Unsere Rezeption hilft Ihnen gern weiter.</p>
+      <p class="status rv rv-d2" data-open data-state="closed"><span data-open-text>Rezeption</span></p>
+      <div class="btn-row rv rv-d3">{btn(TEL_HREF, f"{TEL} anrufen", icon="tel")}</div>
+    </div>
+    <div class="faq">{faq_html}</div>
+  </div>
+</section>
+""" + cta("Verordnung in der <em>Hand?</em>", "Dann rufen Sie uns am besten gleich an. Je früher, desto leichter finden wir einen passenden Termin.")
 
 
 def team():
@@ -587,13 +845,12 @@ def team():
 <section class="sec sec-soft">
   <div class="wrap split">
     <div class="prose">
-      {eyebrow("Unser Team")}
-      <h2 class="rv rv-d1">Immer auf dem <em>neuesten Stand.</em></h2>
-      <p class="rv rv-d2">Durch regelmäßige Fort- und Weiterbildungen bleiben wir immer auf dem neuesten Stand, um Ihnen eine individuelle, wirksame und ganzheitliche Behandlung zu bieten.</p>
-      <p class="rv rv-d3">Unterstützt werden wir von unseren drei freundlichen Rezeptionistinnen, die sich um Terminplanung, Organisation und Ihre Fragen kümmern. Sie sorgen dafür, dass vom ersten Kontakt an alles reibungslos läuft und Sie sich bei uns gut aufgehoben fühlen.</p>
-      <p class="quote rv rv-d4" style-mt>Was uns verbindet, ist die Freude an unserer Arbeit, der respektvolle Umgang mit unseren Patientinnen und Patienten und das gemeinsame Ziel, Ihre Lebensqualität zu verbessern.</p>
+      <h2 class="rv">Immer auf dem <em>neuesten Stand.</em></h2>
+      <p class="rv rv-d1" style-mt>Durch regelmäßige Fort- und Weiterbildungen bleiben wir immer auf dem neuesten Stand, um Ihnen eine individuelle, wirksame und ganzheitliche Behandlung zu bieten.</p>
+      <p class="rv rv-d2">Unterstützt werden wir von unseren drei freundlichen Rezeptionistinnen, die sich um Terminplanung, Organisation und Ihre Fragen kümmern. Sie sorgen dafür, dass vom ersten Kontakt an alles reibungslos läuft und Sie sich bei uns gut aufgehoben fühlen.</p>
+      <p class="quote rv rv-d3" style-mt>Was uns verbindet, ist die Freude an unserer Arbeit, der respektvolle Umgang mit unseren Patientinnen und Patienten und das gemeinsame Ziel, Ihre Lebensqualität zu verbessern.</p>
     </div>
-    <figure class="media r43 rv">{img("inhaberinnen", "Lydia Fox und Maren Reinicke", multi=False, w=528, h=300)}</figure>
+    <figure class="pola rv" data-r="r" data-w="l" data-ar="quer">{img("inhaberinnen", "Lydia Fox und Maren Reinicke", multi=False, w=528, h=300)}<figcaption>Lydia Fox und Maren Reinicke</figcaption></figure>
   </div>
 </section>
 """ + cta("Werden Sie <em>Teil des Teams?</em>", "Wir suchen Physiotherapeutinnen und Physiotherapeuten mit Herz und Verstand. Mehr dazu unter Karriere.")
@@ -606,16 +863,14 @@ def fusspflege():
   <div class="wrap split top">
     <div class="prose">
       <p class="lead rv">In unserem Studio erwartet Sie eine fachgerechte und wohltuende medizinische Fußpflege, die individuell auf Ihre Bedürfnisse abgestimmt ist.</p>
-      <div class="services" style-mt style-cols1>
-        <article class="svc rv"><span class="svc-ico">{I["fuss"]}</span><h3>Hornhaut- und Nagelpflege</h3><p>Sanft und gründlich entfernen wir überschüssige Hornhaut, behandeln Hühneraugen und bringen Ihre Nägel in Form.</p></article>
-        <article class="svc rv rv-d1"><span class="svc-ico">{I["massage"]}</span><h3>Pflegende Fußbäder und Massagen</h3><p>Entspannen Sie sich bei einer wohltuenden Behandlung, die Ihre Füße belebt.</p></article>
-        <article class="svc rv rv-d2"><span class="svc-ico">{I["herz"]}</span><h3>Abschließende Pflege</h3><p>Mit hochwertigen Cremes und Ölen pflegen wir Ihre Füße, damit sie sich wieder weich und geschmeidig anfühlen.</p></article>
-      </div>
+      <ul class="pflege rv rv-d1" style-mt2>
+        <li>{I["fuss"]}<div><strong>Hornhaut- und Nagelpflege</strong><p>Sanft und gründlich entfernen wir überschüssige Hornhaut, behandeln Hühneraugen und bringen Ihre Nägel in Form.</p></div></li>
+        <li>{I["massage"]}<div><strong>Pflegende Fußbäder und Massagen</strong><p>Entspannen Sie sich bei einer wohltuenden Behandlung, die Ihre Füße belebt.</p></div></li>
+        <li>{I["herz"]}<div><strong>Abschließende Pflege</strong><p>Mit hochwertigen Cremes und Ölen pflegen wir Ihre Füße, damit sie sich wieder weich und geschmeidig anfühlen.</p></div></li>
+      </ul>
+      <p class="rv" style-mt2><strong>Bitte beachten:</strong> Wir bieten keine podologischen Behandlungen an. Unsere Leistungen dienen ausschließlich der kosmetischen und medizinischen Pflege und dem Wohlbefinden.</p>
     </div>
-    <div class="prose">
-      <figure class="media r34 rv">{img("stillleben", "Gymnastikmatte, Faszienrolle, Massageball und Handtuch auf einer Holzbank", "(min-width: 860px) 45vw, 100vw")}{symbol_caption()}</figure>
-      <p class="rv" style-mt><strong>Bitte beachten:</strong> Wir bieten keine podologischen Behandlungen an. Unsere Leistungen dienen ausschließlich der kosmetischen und medizinischen Pflege und dem Wohlbefinden.</p>
-    </div>
+    <figure class="media r34 rv">{img("fusspflege", "Handtuch, Holzschale mit warmem Wasser und Rosenblättern, Fußcreme und Bimsstein", "(min-width: 860px) 45vw, 100vw")}{symbol_caption()}</figure>
   </div>
 </section>
 """ + cta("Termin für die <em>Fußpflege?</em>", "Rufen Sie uns an oder schreiben Sie uns, wir finden einen passenden Termin.")
@@ -778,6 +1033,12 @@ def build_pages():
     page("leistungen/index.html", "leistungen/", "Leistungen",
          "Leistungen der Physiotherapie Königstraße: Krankengymnastik, Manuelle Therapie, neurologische Behandlungen, Lymphdrainage, Massage, Wärme und Kälte, Prävention, Hausbesuche, Beckenboden, KG-Gerät.",
          leistungen)
+    page("praxis/index.html", "praxis/", "Unsere Praxis",
+         "Die Physiotherapie Königstraße in der Lübecker Altstadt: helle Behandlungsräume, eigener Trainingsraum, Praxisgeschichte seit 1989.",
+         praxis)
+    page("patienteninfo/index.html", "patienteninfo/", "Patienteninfo: Verordnung, Zuzahlung, erster Termin",
+         "Was Sie vor Ihrer Physiotherapie wissen sollten: Gültigkeit der Verordnung, gesetzliche Zuzahlung, Befreiung, was Sie mitbringen, häufige Fragen.",
+         patienteninfo)
     page("team/index.html", "team/", "Team und Inhaberinnen",
          "Das Team der Physiotherapie Königstraße: Inhaberinnen Maren Reinicke und Lydia Fox, sechs Therapeutinnen und Therapeuten, drei Rezeptionistinnen.",
          team)
@@ -832,19 +1093,34 @@ def media():
     from PIL import Image, ImageEnhance, ImageFilter
     out = SITE / "assets" / "img"
     out.mkdir(parents=True, exist_ok=True)
-    for name in ["schulter", "uebung", "knie", "stillleben"]:
+    for name in KI_BILDER:
         im = Image.open(CACHE / "ki" / f"{name}.png").convert("RGB")
-        for wdt, q in ((960, 74), (1600, 70)):
+        for wdt, q in ((960, 76), (1600, 72)):
             im2 = im.resize((wdt, round(im.height * wdt / im.width)), Image.LANCZOS)
             im2.save(out / f"{name}-{wdt}.webp", "WEBP", quality=q, method=6)
     for name in ["inhaberinnen", "maren", "lydia", "behandlungsraum", "geraeteraum", "wartebereich", "kirche"]:
         im = Image.open(CACHE / "echt" / f"{name}.png").convert("RGB")
         im = im.filter(ImageFilter.UnsharpMask(radius=1.2, percent=60, threshold=2))
         im.save(out / f"{name}.webp", "WEBP", quality=84, method=6)
+    video()
     og = Image.open(CACHE / "ki" / "schulter.png").convert("RGB")
     og = og.resize((1200, round(og.height * 1200 / og.width)), Image.LANCZOS)
     top = max(0, (og.height - 630) // 2)
     og.crop((0, top, 1200, top + 630)).save(out / "og-image.jpg", "JPEG", quality=82, optimize=True)
+
+
+def video():
+    """Hero-Symbolvideo: 6 s KI-Clip (Kling), stumm, als WebM (VP9) und MP4 (H.264), ohne Tonspur."""
+    import subprocess
+    vd = SITE / "assets" / "video"
+    vd.mkdir(parents=True, exist_ok=True)
+    src = CACHE / "ki" / "hero.mp4"
+    # vor und zurück abspielen: nahtlose Schleife ohne Sprung (12 s)
+    vf = "[0:v]scale=-2:900,fps=25,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-an", "-filter_complex", vf, "-c:v", "libvpx-vp9",
+                    "-b:v", "0", "-crf", "38", "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", str(vd / "hero.webm")], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-an", "-filter_complex", vf, "-c:v", "libx264", "-crf", "27",
+                    "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(vd / "hero.mp4")], check=True)
 
 
 def icons():
@@ -883,7 +1159,7 @@ def copy_kit():
         shutil.copy2(KIT / "fonts" / f"{src}.woff2", fd / f"{dst}.woff2")
 
 
-INDEXABLE = ["", "leistungen/", "team/", "fusspflege/", "karriere/", "kontakt/", "impressum/", "datenschutz/"]
+INDEXABLE = ["", "leistungen/", "praxis/", "patienteninfo/", "team/", "fusspflege/", "karriere/", "kontakt/", "impressum/", "datenschutz/"]
 
 
 def netlify():
