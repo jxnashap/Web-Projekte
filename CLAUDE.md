@@ -11,6 +11,10 @@ Repo für alle Website-Projekte. Struktur:
 - `webseiten/myimmoapp/` – MyImmo-SaaS für private Vermieter (Premium-Estate v2,
   Fraunces/Outfit, Gold/Charcoal, Higgsfield-Video-Hero + Scroll-Scrub,
   echte App-Screenshots) · PR #8
+- `webseiten/physio-koenigstrasse/` – Physiotherapie Königstraße Lübeck (Baukasten „physio",
+  Praxis-Rot/Creme/Altrosa, Fraunces + Figtree, Fuchs-Logo aus Bildschirmaufnahme nachgezeichnet,
+  Körperkarte, Rezept-Rechner, Atem-Pause, Netlify Forms) · Branch `claude/physio-koenigstrasse` ·
+  ZIP `auslieferung/physio-koenigstrasse-netlify.zip` (1 MB) · Hinweise `auslieferung/physio-koenigstrasse-HINWEISE.md`
 
 Ältere Projekte (bbi-mbh, autohaus-bad-schwartau, propp-elektrotechnik) liegen auf
 ihren ursprünglichen Branches (PR #1/#2).
@@ -27,6 +31,9 @@ ihren ursprünglichen Branches (PR #1/#2).
   mit Blur, Scroll-Scrub-Kapitel, Video-Scrub, 3D-Tilt, Spotlight, Video-Hero
   (AV1+H264), Gerät-Rahmen, Float-Chips. Higgsfield-Rezept: Still (Nano Banana,
   2 Cr.) → Kling 3.0 Turbo Bild-zu-Video (7,5–10 Cr.).
+- `baukaesten/physio/` – für Physio-, Ergo- und Massagepraxen: Wirbelsäule als Scroll-Anzeige,
+  Bewegungslinien, Körperkarte (Bereich → Anfrage), Rezept-Rechner (HeilM-RL § 15),
+  Atem-Pause, Rezeption „jetzt besetzt". Schriften liegen im Baukasten. README dort.
 
 ## Arbeitsweise
 - Pro Projekt ein Branch `claude/<projekt>` + ein PR; Auslieferung als ZIP nach `auslieferung/`.
@@ -36,3 +43,5 @@ ihren ursprünglichen Branches (PR #1/#2).
 - Recherche-Regeln: nur belegte Fakten verwenden, Unbelegtes als `[PLATZHALTER]`
   markieren; Design-Referenzen inspirieren, werden aber nie kopiert.
 - QA immer über die Screenshot-Tools der Baukästen (Reveal-Zählung muss n/n sein).
+- Blockt eine Kundenseite die Bridge (Cloudflare, z. B. Jimdo): Kunden um eine Bildschirmaufnahme
+  bitten, Frames mit ffmpeg ziehen, Texte lesen, Fotos/Logo aus den Frames schneiden.
