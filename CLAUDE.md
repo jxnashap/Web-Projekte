@@ -11,6 +11,8 @@ Repo für alle Website-Projekte. Struktur:
 - `webseiten/myimmoapp/` – MyImmo-SaaS für private Vermieter (Premium-Estate v2,
   Fraunces/Outfit, Gold/Charcoal, Higgsfield-Video-Hero + Scroll-Scrub,
   echte App-Screenshots) · PR #8
+- `webseiten/johanna-rotti/` – UGC-Portfolio einer Creatorin (Baukasten ugc, Creme/Rosé,
+  eigene TikTok-Clips ohne Ton + Instagram-Fotos, Filter, Lightbox, Preis-Zettel) · Branch claude/johanna-rotti
 
 Ältere Projekte (bbi-mbh, autohaus-bad-schwartau, propp-elektrotechnik) liegen auf
 ihren ursprünglichen Branches (PR #1/#2).
@@ -27,6 +29,10 @@ ihren ursprünglichen Branches (PR #1/#2).
   mit Blur, Scroll-Scrub-Kapitel, Video-Scrub, 3D-Tilt, Spotlight, Video-Hero
   (AV1+H264), Gerät-Rahmen, Float-Chips. Higgsfield-Rezept: Still (Nano Banana,
   2 Cr.) → Kling 3.0 Turbo Bild-zu-Video (7,5–10 Cr.).
+
+- `baukaesten/ugc/` – Portfolio für UGC-Creator: Hochformat-Videos im Handy-Rahmen, Nischen-Filter,
+  Lightbox, Kooperations-Fallbeispiel, Preis-Zettel + Nutzungsrechte. Instagram-Inhalte über
+  `/<handle>/embed/` (Bridge-Modus render), TikTok über yt-dlp; Videos immer ohne Tonspur.
 
 ## Arbeitsweise
 - Pro Projekt ein Branch `claude/<projekt>` + ein PR; Auslieferung als ZIP nach `auslieferung/`.
