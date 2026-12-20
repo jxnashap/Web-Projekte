@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.johannarotti.de/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://www.johannarotti.de/portfolio/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://www.johannarotti.de/leistungen/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://www.johannarotti.de/kooperationen/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://www.johannarotti.de/preise/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://www.johannarotti.de/ueber-mich/</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://www.johannarotti.de/kontakt/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://www.johannarotti.de/impressum/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://www.johannarotti.de/datenschutz/</loc><lastmod>2026-12-20</lastmod></url>
 </urlset>

@@ -1,6 +1,6 @@
 # Johanna Rotti · UGC-Website · Hinweise zur Übergabe
 
-Stand: 20.12.2026 · Netlify-Drop-ZIP: `johanna-rotti-netlify.zip`
+Stand: 20.12.2026 (Version 2, mehrseitig) · Netlify-Drop-ZIP: `johanna-rotti-netlify.zip`
 
 ## 1. Was ich gefunden und verwendet habe
 - **TikTok @johannarotti** („Johanna Rotti“): Bio „UGC - johannarottmann@gmail.com / Instagram johannarottii“,
@@ -38,12 +38,14 @@ Stand: 20.12.2026 · Netlify-Drop-ZIP: `johanna-rotti-netlify.zip`
 - **Zahlen** (Follower, Likes) mit Stand Dezember 2026; bitte etwa vierteljährlich aktualisieren.
 
 ## 4. Technik
-- 5 Seiten: Start (One-Pager), Impressum, Datenschutz, Danke, 404. Rund 9,8 MB, davon 8,5 MB Videos (480 × 854, H.264, ohne Ton).
+- 11 Seiten mit eigenem Menüpunkt: Start, Portfolio, Leistungen (mit Ablauf), Kooperationen, Preise, Über mich, Kontakt,
+  dazu Impressum, Datenschutz, Danke, 404. Jede Unterseite endet mit „Projekt anfragen“ und einem Weiter-Link zur nächsten Seite.
+  Rund 9,8 MB, davon 8,5 MB Videos (480 × 854, H.264, ohne Ton).
 - Videos starten erst, wenn sie im Bild sind, und pausieren außerhalb. Bei „Bewegung reduzieren“ startet nichts automatisch.
 - Keine Cookies, kein Tracking, keine Einbettungen von TikTok/Instagram (nur Links) → **kein Cookie-Banner nötig**.
 - **Netlify Forms**: Nach dem ersten Deploy in Netlify unter *Forms* das Formular „anfrage“ prüfen und unter
   *Form notifications* die E-Mail-Benachrichtigung an Johanna einrichten.
-- Kurzlinks für die Bio: `/anfrage` und `/portfolio`.
+- Kurzlinks: `/anfrage` führt zu Kontakt, `/preis` zu Preise.
 
 ## Quellen
 - UGC-Portfolio-Aufbau: Hinweise aus Ratgebern von ClickUp, influee, Flockler und inbeat (kleine kuratierte Auswahl,

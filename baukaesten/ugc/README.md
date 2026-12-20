@@ -1,6 +1,6 @@
 # Baukasten „UGC“ · Portfolio für Content Creator
 
-Einseitiges Portfolio für UGC-Creatorinnen und -Creator: Hochformat-Videos in Handy-Rahmen,
+Mehrseitiges Portfolio für UGC-Creatorinnen und -Creator (Start, Portfolio, Leistungen, Kooperationen, Preise, Über mich, Kontakt): Hochformat-Videos in Handy-Rahmen,
 Filter nach Nische, Lightbox, Fallbeispiel einer Kooperation, Preis-Zettel mit Nutzungsrechten,
 Anfrageformular für Marken (Netlify Forms). Vanilla HTML/CSS/JS, keine fremden Server, keine Cookies.
 
@@ -26,4 +26,5 @@ Anfrageformular für Marken (Netlify Forms). Vanilla HTML/CSS/JS, keine fremden 
 ## Regeln
 - Nur Zahlen nennen, die öffentlich belegt sind, mit Stand-Datum.
 - Preise nur mit Freigabe der Person, sonst „auf Anfrage“.
+- Menü: Seitenlinks mit `aria-current`, Mobil-Menü-Stile nur auf `.mnav nav a`, sonst überschreiben sie den Knopf.
 - Lehre: gedrehte Elemente mit `rotate:` statt `transform`, sonst hebt der Reveal (`transform:none`) die Drehung auf.
