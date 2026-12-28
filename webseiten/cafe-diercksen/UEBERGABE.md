@@ -1,17 +1,17 @@
 # Übergabe: Restaurant Café Diercksen (Scharbeutz)
 
-Statische Website, 9 Seiten, ohne Server, ohne Cookies, ohne Tracking. Ordnerinhalt einfach auf den
+Statische Website im klassischen Stil (Garamond-Schriften, Bordeaux und Messing, gerahmte Bilder), 9 Seiten, ohne Server, ohne Cookies, ohne Tracking. Ordnerinhalt einfach auf den
 Webspace laden (Startseite `index.html`). Größe etwa 4,4 MB, davon 3 MB Speisekarten-PDFs.
 
 ## Seiten
-Start · Speisekarte · Mittagstisch · Kinderkarte · Aktuelles (Öffnungszeiten, Kalender, Silvester) ·
-Unser Haus (Terrasse, Stube, Anfahrt, Karte per Klick) · Tisch anfragen · Impressum · Datenschutz
+Start · Speisekarte · Mittagstisch · Kinderkarte · Öffnungszeiten (Kalender, Silvester) ·
+Unser Haus (Gastraum, Terrasse, Anfahrt, Karte per Klick) · Reservierung · Impressum · Datenschutz
 
 ## Gadgets
 - Live-Status „Jetzt geöffnet bis 21.00 Uhr“, kennt Mittwoch-Ruhetag, die Sonderöffnung 26.12.–05.01.
   und die Betriebsferien 06.01.–12.02.2027.
 - Mittagstisch-Restzeit mit Balken und Uhr, Kalender mit allen Öffnungstagen.
-- Speisekarte mit Suche, Veggie-Filter, Merkzettel (Kassenbon mit Summe, druckbar) und Zufallsteller.
+- Speisekarte mit Suche, Veggie-Filter und Merkzettel (mit Summe, druckbar).
 - Reservierung: prüft Ruhetag, Ferien und 24 Stunden Vorlauf, schreibt die E-Mail fertig vor.
 - Silvester-Abschnitt und Ferien-Hinweise verschwinden nach ihrem Datum von selbst.
 

@@ -33,7 +33,7 @@ srv.listen(0, '127.0.0.1', async () => {
     pruef(st[0] === z && re.test(st[1]), `${t}: ${st[0]} „${st[1]}“`);
   }
   await page.goto(B + 'index.html?zeit=2027-01-02T12:00');
-  pruef(!(await page.$eval('.hinweis[data-bis]', el => el.hidden)), 'Ferien-Hinweis sichtbar am 02.01.');
+  pruef(!(await page.$eval('[data-bis="2027-02-12"]', el => el.hidden)), 'Ferien-Hinweis sichtbar am 02.01.');
   await page.goto(B + 'aktuelles.html?zeit=2027-01-02T12:00');
   pruef(await page.$eval('section[data-bis="2027-01-01"]', el => el.hidden), 'Silvester-Abschnitt nach Silvester ausgeblendet');
   await page.goto(B + 'aktuelles.html?zeit=2026-12-28T12:00');
@@ -59,9 +59,11 @@ srv.listen(0, '127.0.0.1', async () => {
   if (OUT) await page.screenshot({ path: path.join(OUT, 'i-bon.png') });
   await page.reload();
   pruef((await page.textContent('.bon-knopf .zahl')) === '3', 'Merkzettel bleibt nach Neuladen');
-  await page.click('[data-zufall]');
-  await page.waitForSelector('[data-zufall-text] a', { timeout: 5000 });
-  pruef(true, 'Zufallsteller: ' + await page.textContent('[data-zufall-text]'));
+  if (await page.$('[data-zufall]')) {
+    await page.click('[data-zufall]');
+    await page.waitForSelector('[data-zufall-text] a', { timeout: 5000 });
+    pruef(true, 'Zufallsteller: ' + await page.textContent('[data-zufall-text]'));
+  }
 
   await page.goto(B + 'reservieren.html?zeit=2026-12-28T13:00');
   const msg = () => page.$eval('.meldung', e => e.className + ' | ' + e.textContent);
@@ -74,11 +76,12 @@ srv.listen(0, '127.0.0.1', async () => {
   await page.fill('#datum', '2027-01-03'); await page.selectOption('#uhrzeit', '18:30');
   pruef(/gut/.test(await msg()), 'Gültige Anfrage');
   for (let i = 0; i < 9; i++) await page.click('[data-pers="1"]');
-  pruef((await page.$$('.stuehle svg')).length === 11, '11 Stühle für 11 Personen');
+  pruef((await page.textContent('output[name=personen-anzeige]')) === '11', 'Personenzähler steht auf 11');
+  if (await page.$('.stuehle')) pruef((await page.$$('.stuehle svg')).length === 11, '11 Stühle für 11 Personen');
   await page.fill('#name', 'Test'); await page.fill('#telefon', '0451 1');
   await page.click('button[type=submit]').catch(() => {});
   await page.waitForTimeout(600);
-  pruef(!(await page.$eval('[data-zettel]', e => e.hidden)), 'Zettel „Fast geschafft“ erscheint');
+  pruef(!(await page.$eval('[data-zettel]', e => e.hidden)), 'Bestätigung nach dem Absenden erscheint');
   if (OUT) await page.screenshot({ path: path.join(OUT, 'i-reservieren.png'), fullPage: true });
   await browser.close(); srv.close();
   console.log(fehler ? `\nERGEBNIS: ${fehler} Fehler` : '\nERGEBNIS: alles grün');

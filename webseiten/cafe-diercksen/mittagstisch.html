@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mittagstisch · Restaurant Café Diercksen in Scharbeutz</title>
 <meta name="description" content="Mittagstisch im Restaurant Café Diercksen, Scharbeutz: bis 17 Uhr Eintopf, Matjes, Ostseedorsch, Backfisch und Schnitzel.">
-<meta name="theme-color" content="#7b1e2b">
+<meta name="theme-color" content="#6b1824">
 <meta property="og:title" content="Mittagstisch · Restaurant Café Diercksen in Scharbeutz">
 <meta property="og:description" content="Mittagstisch im Restaurant Café Diercksen, Scharbeutz: bis 17 Uhr Eintopf, Matjes, Ostseedorsch, Backfisch und Schnitzel.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="img/haus.webp">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/gastro.css">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/json" id="haus-daten">{"zeiten":{"0":["11:30","21:00"],"1":["11:30","21:00"],"2":["11:30","21:00"],"3":null,"4":["11:30","21:00"],"5":["11:30","21:00"],"6":["11:30","21:00"]},"mittagBis":"17:00","sonder":[{"von":"2026-12-26","bis":"2027-01-05","typ":"offen","auf":"11:30","zu":"21:00"},{"von":"2027-01-06","bis":"2027-02-12","typ":"ferien"}]}</script>
@@ -22,82 +23,85 @@
 <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
 <div class="infoleiste">
   <div class="wrap">
-    <span class="status" data-status data-zustand="zu"><span class="punkt" aria-hidden="true"></span><span class="text">Do. bis Di. 11.30 bis 21.00 Uhr, Mittwoch Ruhetag</span></span>
-    <span><a href="tel:+49450375839">04503 75839</a> <span class="trenner" aria-hidden="true">·</span> <a class="mail" href="mailto:info@restaurant-cafe-diercksen.de">info@restaurant-cafe-diercksen.de</a></span>
+    <span class="status" data-status data-zustand="zu"><span class="punkt" aria-hidden="true"></span><span class="text">Donnerstag bis Dienstag 11.30 bis 21.00 Uhr</span></span>
+    <span><a href="tel:+49450375839">04503 75839</a> <span class="trenner" aria-hidden="true">&nbsp;·&nbsp;</span> <a class="mail" href="mailto:info@restaurant-cafe-diercksen.de">info@restaurant-cafe-diercksen.de</a></span>
   </div>
 </div>
 <header class="kopf">
-  <div class="wrap">
-    <a class="logo" href="index.html" aria-label="Restaurant Café Diercksen, zur Startseite"><small>Restaurant Café</small><span>Diercksen</span></a>
-    <nav class="hauptnav" aria-label="Hauptmenü">
-      <a href="index.html">Start</a><a href="speisekarte.html">Speisekarte</a><a href="mittagstisch.html" aria-current="page">Mittagstisch</a><a href="kinderkarte.html">Kinderkarte</a><a href="aktuelles.html">Aktuelles</a><a href="haus.html">Unser Haus</a>
-      <a class="knopf klein" href="reservieren.html">Tisch anfragen</a>
-    </nav>
+  <div class="wrap oben">
+    <a class="logo" href="index.html" aria-label="Restaurant Café Diercksen, zur Startseite"><small>Restaurant Café</small><span>Diercksen</span><em>Scharbeutz · seit 1995</em></a>
     <button class="menueknopf" type="button" aria-expanded="false" aria-controls="mnav"><span class="striche" aria-hidden="true"></span>Menü</button>
   </div>
+  <nav class="hauptnav" aria-label="Hauptmenü"><div class="wrap"><a href="index.html">Start</a><a href="speisekarte.html">Speisekarte</a><a href="mittagstisch.html" aria-current="page">Mittagstisch</a><a href="kinderkarte.html">Kinderkarte</a><a href="aktuelles.html">Öffnungszeiten</a><a href="haus.html">Unser Haus</a><a class="reservieren" href="reservieren.html">Reservierung</a></div></nav>
 </header>
-<div class="markise" aria-hidden="true"></div>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menü">
   <button class="menueknopf zu" type="button" style="display:inline-flex">Schließen</button>
-  <nav aria-label="Mobiles Menü"><a href="index.html">Start<span>01</span></a><a href="speisekarte.html">Speisekarte<span>02</span></a><a href="mittagstisch.html" aria-current="page">Mittagstisch<span>03</span></a><a href="kinderkarte.html">Kinderkarte<span>04</span></a><a href="aktuelles.html">Aktuelles<span>05</span></a><a href="haus.html">Unser Haus<span>06</span></a></nav>
-  <a class="knopf" href="reservieren.html">Tisch anfragen</a>
-  <p style="margin-top:1.25rem"><a href="tel:+49450375839">04503 75839</a></p>
+  <nav aria-label="Mobiles Menü"><a href="index.html">Start<span>I</span></a><a href="speisekarte.html">Speisekarte<span>II</span></a><a href="mittagstisch.html" aria-current="page">Mittagstisch<span>III</span></a><a href="kinderkarte.html">Kinderkarte<span>IV</span></a><a href="aktuelles.html">Öffnungszeiten<span>V</span></a><a href="haus.html">Unser Haus<span>VI</span></a></nav>
+  <a class="knopf" href="reservieren.html">Tisch reservieren</a>
+  <p style="margin-top:1.25rem;text-align:center"><a href="tel:+49450375839">04503 75839</a></p>
 </div>
 <main id="inhalt">
-<nav class="krumen wrap" aria-label="Brotkrumen"><ol><li><a href="index.html">Start</a></li><li aria-current="page">Mittagstisch</li></ol></nav>
-<section class="seitenkopf">
+<nav class="krumen wrap" aria-label="Brotkrumen"><ol><li><a href="index.html">Start</a></li><li aria-current="page">Mittagstisch</li></ol></nav><section class="seitenkopf">
   <div class="wrap">
-    <div>
-      <p class="vorzeile rv">Mittagstisch</p>
-      <h1 class="rv d1">Mittags bis 17 Uhr</h1>
-      <p class="lead rv d2">Ehrliche Mittagsgerichte zu kleinen Preisen. Gern servieren wir Ihnen mittags auch alles aus unserer großen Speisekarte.</p>
-      <div class="uhr-karte rv d3" data-mittag>
-        <svg class="uhr" data-uhr viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#2b2421" stroke-width="4"/><line x1="60" y1="10" x2="60" y2="18" stroke="#2b2421" stroke-width="3" transform="rotate(0 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(30 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(60 60 60)"/><line x1="60" y1="10" x2="60" y2="18" stroke="#2b2421" stroke-width="3" transform="rotate(90 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(120 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(150 60 60)"/><line x1="60" y1="10" x2="60" y2="18" stroke="#2b2421" stroke-width="3" transform="rotate(180 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(210 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(240 60 60)"/><line x1="60" y1="10" x2="60" y2="18" stroke="#2b2421" stroke-width="3" transform="rotate(270 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(300 60 60)"/><line x1="60" y1="10" x2="60" y2="15" stroke="#2b2421" stroke-width="1.6" transform="rotate(330 60 60)"/><path d="M60 60 L60 4 A56 56 0 0 1 108 88 Z" fill="#7b1e2b" opacity=".08"/><line class="zeiger h" x1="60" y1="60" x2="60" y2="32" stroke="#2b2421" stroke-width="5" stroke-linecap="round"/><line class="zeiger m" x1="60" y1="60" x2="60" y2="18" stroke="#7b1e2b" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4.5" fill="#2b2421"/></svg>
-        <div><p class="gross" data-mittag-text>Täglich ab 11.30 bis 17.00 Uhr</p><p class="klein status" data-status data-zustand="zu" style="margin:0"><span class="punkt" aria-hidden="true"></span><span class="text">Mittwoch Ruhetag</span></p><div class="balken" aria-hidden="true"><i></i></div></div>
-      </div>
+    <p class="vorzeile rv">Bis 17.00 Uhr</p>
+    <h1 class="rv d1">Mittagstisch</h1>
+    <div class="zier" aria-hidden="true"><i></i></div>
+    <p class="lead rv d2">Gern servieren wir Ihnen mittags auch alle Gerichte aus unserer großen Speisekarte.</p>
+    <div class="uhr-zeile rv d3" data-mittag>
+      <svg class="uhr" data-uhr viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fffdf9" stroke="#9c7c46" stroke-width="1.5"/><circle cx="60" cy="60" r="51" fill="none" stroke="#d9c7a3" stroke-width="1"/><line x1="60" y1="12" x2="60" y2="19" stroke="#231c19" stroke-width="2.2" transform="rotate(0 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(30 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(60 60 60)"/><line x1="60" y1="12" x2="60" y2="19" stroke="#231c19" stroke-width="2.2" transform="rotate(90 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(120 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(150 60 60)"/><line x1="60" y1="12" x2="60" y2="19" stroke="#231c19" stroke-width="2.2" transform="rotate(180 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(210 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(240 60 60)"/><line x1="60" y1="12" x2="60" y2="19" stroke="#231c19" stroke-width="2.2" transform="rotate(270 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(300 60 60)"/><line x1="60" y1="12" x2="60" y2="16" stroke="#231c19" stroke-width="1" transform="rotate(330 60 60)"/><line class="zeiger h" x1="60" y1="60" x2="60" y2="34" stroke="#231c19" stroke-width="3.5" stroke-linecap="round"/><line class="zeiger m" x1="60" y1="60" x2="60" y2="20" stroke="#6b1824" stroke-width="2" stroke-linecap="round"/><circle cx="60" cy="60" r="3.5" fill="#231c19"/></svg>
+      <div><p class="gross" data-mittag-text>Täglich ab 11.30 bis 17.00 Uhr</p><p class="klein status" data-status data-zustand="zu" style="margin:0"><span class="punkt" aria-hidden="true"></span><span class="text">Mittwoch Ruhetag</span></p><div class="balken" aria-hidden="true"><i></i></div></div>
     </div>
-    <div class="foto dampf rv d2"><i></i><img src="img/erbsensuppe.webp" srcset="img/erbsensuppe-s.webp 640w, img/erbsensuppe.webp 680w" sizes="(max-width: 960px) 100vw, 50vw" width="680" height="383" alt="Erbseneintopf mit Brot und Kresse im tiefen Teller" fetchpriority="high" decoding="async"></div>
   </div>
 </section>
-<section class="abschnitt" style="padding-top:1rem">
-  <div class="wrap" style="max-width:880px">
-    <div class="gruppe"><h2>Mittagskarte <span class="hand">bis 17 Uhr</span></h2><div class="gericht" id="mittag-1" data-name="Erbseneintopf" data-preis="980"><span class="name">Erbseneintopf </span><span class="preis">9,80 €</span><span class="info">Bockwurst</span></div><div class="gericht" id="mittag-2" data-name="Kartoffelcremesuppe" data-preis="1080"><span class="name">Kartoffelcremesuppe </span><span class="preis">10,80 €</span><span class="info">Gemüseeinlage, Bockwurst</span></div><div class="gericht" id="mittag-3" data-name="Bunter frischer Salatteller mit Thunfisch" data-preis="1190"><span class="name">Bunter frischer Salatteller mit Thunfisch </span><span class="preis">11,90 €</span><span class="info">Kräuterdressing, Baguette</span></div><div class="gericht" id="mittag-4" data-name="Matjesfilet „Holsteiner Art“" data-preis="1220"><span class="name">Matjesfilet „Holsteiner Art“ </span><span class="preis">12,20 €</span><span class="info">Hausfrauensoße, Bratkartoffeln</span></div><div class="gericht" id="mittag-5" data-name="Zwei Reibekuchen" data-preis="990"><span class="name">Zwei Reibekuchen </span><span class="preis">9,90 €</span><span class="info">Räucherlachs, Sahnemeerrettich</span></div><div class="gericht" id="mittag-6" data-name="Currywurst" data-preis="1250"><span class="name">Currywurst </span><span class="preis">12,50 €</span><span class="info">hausgemachte Currysoße, Pommes</span></div><div class="gericht" id="mittag-7" data-name="Portion gedünstetes Ostseedorschfilet" data-preis="1650"><span class="name">Portion gedünstetes Ostseedorschfilet </span><span class="preis">16,50 €</span><span class="info">Senfsahnesoße, „Pumps Gleschendorfer Kartoffeln“</span></div><div class="gericht" id="mittag-8" data-name="Backfisch vom Seelachs (paniert)" data-preis="1350"><span class="name">Backfisch vom Seelachs (paniert) </span><span class="preis">13,50 €</span><span class="info">Remouladensoße, Bratkartoffeln</span></div><div class="gericht" id="mittag-9" data-name="Paniertes Schweineschnitzel" data-preis="1350"><span class="name">Paniertes Schweineschnitzel </span><span class="preis">13,50 €</span><span class="info">Pommes</span></div></div>
+
+<section class="abschnitt eng">
+  <div class="schmal">
+    <div class="karte-rahmen">
+      <div class="gruppe"><h2>Mittagskarte</h2><div class="zier" aria-hidden="true"><i></i></div><div class="gericht" id="mittag-1" data-name="Erbseneintopf" data-preis="980"><span class="name">Erbseneintopf </span><span class="preis">9,80 €</span><span class="info">Bockwurst</span></div><div class="gericht" id="mittag-2" data-name="Kartoffelcremesuppe" data-preis="1080"><span class="name">Kartoffelcremesuppe </span><span class="preis">10,80 €</span><span class="info">Gemüseeinlage, Bockwurst</span></div><div class="gericht" id="mittag-3" data-name="Bunter frischer Salatteller mit Thunfisch" data-preis="1190"><span class="name">Bunter frischer Salatteller mit Thunfisch </span><span class="preis">11,90 €</span><span class="info">Kräuterdressing, Baguette</span></div><div class="gericht" id="mittag-4" data-name="Matjesfilet „Holsteiner Art“" data-preis="1220"><span class="name">Matjesfilet „Holsteiner Art“ </span><span class="preis">12,20 €</span><span class="info">Hausfrauensoße, Bratkartoffeln</span></div><div class="gericht" id="mittag-5" data-name="Zwei Reibekuchen" data-preis="990"><span class="name">Zwei Reibekuchen </span><span class="preis">9,90 €</span><span class="info">Räucherlachs, Sahnemeerrettich</span></div><div class="gericht" id="mittag-6" data-name="Currywurst" data-preis="1250"><span class="name">Currywurst </span><span class="preis">12,50 €</span><span class="info">hausgemachte Currysoße, Pommes</span></div><div class="gericht" id="mittag-7" data-name="Portion gedünstetes Ostseedorschfilet" data-preis="1650"><span class="name">Portion gedünstetes Ostseedorschfilet </span><span class="preis">16,50 €</span><span class="info">Senfsahnesoße, „Pumps Gleschendorfer Kartoffeln“</span></div><div class="gericht" id="mittag-8" data-name="Backfisch vom Seelachs (paniert)" data-preis="1350"><span class="name">Backfisch vom Seelachs (paniert) </span><span class="preis">13,50 €</span><span class="info">Remouladensoße, Bratkartoffeln</span></div><div class="gericht" id="mittag-9" data-name="Paniertes Schweineschnitzel" data-preis="1350"><span class="name">Paniertes Schweineschnitzel </span><span class="preis">13,50 €</span><span class="info">Pommes</span></div></div>
+    </div>
     <p class="fussnote">Wir empfehlen zu allen Gerichten einen kleinen Beilagensalat oder Gurkensalat, je 3,60 €. Änderungen an unseren Gerichten berechnen wir mit 1,00 € pro Umbestellung.</p>
-    <p style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem"><a class="knopf hell klein" href="pdf/mittagskarte-restaurant-cafe-diercksen.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 14h6M9 17h6M12 8v4m-2-2 2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Mittagskarte als PDF</a><a class="knopf klein" href="speisekarte.html">Große Speisekarte</a></p>
+    <p class="knopfzeile" style="margin-top:1.8rem"><a class="knopf hell klein" href="pdf/mittagskarte-restaurant-cafe-diercksen.pdf" download>Mittagskarte als PDF</a><a class="knopf klein" href="speisekarte.html">Große Speisekarte</a></p>
+  </div>
+</section>
+<section class="abschnitt papier">
+  <div class="wrap zwei">
+    <div class="rahmen rv"><img src="img/erbsensuppe.webp" srcset="img/erbsensuppe-s.webp 640w, img/erbsensuppe.webp 680w" sizes="(max-width: 900px) 100vw, 50vw" width="680" height="383" alt="Erbseneintopf mit Brot im tiefen Teller" loading="lazy" decoding="async"></div>
+    <div>
+      <p class="vorzeile rv">Hausmannskost</p>
+      <h2 class="rv d1">Ehrlich und <em>hausgemacht</em></h2>
+      <p class="rv d2">Erbseneintopf mit Bockwurst, Matjesfilet „Holsteiner Art“ oder ein Stück Ostseedorsch mit Senfsahnesoße und Kartoffeln aus Gleschendorf: Unser Mittagstisch ist bodenständig und frisch.</p>
+    </div>
   </div>
 </section>
 <div class="wrap"><div class="weiter">
-  <a class="knopf hell" href="tel:+49450375839"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg> 04503 75839</a>
+  <a class="textlink" href="tel:+49450375839">Telefon 04503 75839</a>
   <a class="naechste" href="kinderkarte.html"><small>Weiter</small><span>Kinderkarte</span></a>
 </div></div>
 </main>
-<div class="wellen" aria-hidden="true"><i></i><i></i><i></i></div>
 <footer class="fuss">
   <div class="wrap">
+    <div class="mitte"><a class="logo" href="index.html"><small>Restaurant Café</small><span>Diercksen</span></a></div>
+    <div class="zier" aria-hidden="true"><i></i></div>
     <div class="spalten">
       <div>
-        <a class="logo" href="index.html"><small>Restaurant Café</small><span>Diercksen</span></a>
-        <p style="margin-top:1rem">Traditionelles Restaurant an der Strandallee in Scharbeutz. Frisch und lecker seit 1995.</p>
-        <div class="sozial">
-          <a href="https://www.instagram.com/restaurant_cafe_diercksen/" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg></a>
-          <a href="https://www.facebook.com/Restaurantcafediercksen" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z" fill="currentColor"/></svg></a>
-        </div>
-      </div>
-      <div>
-        <h2>Adresse</h2>
-        <p>Restaurant Café Diercksen<br>Strandallee 130<br>23683 Scharbeutz</p>
+        <h2>Anschrift</h2>
+        <p>Strandallee 130<br>23683 Scharbeutz</p>
         <a href="https://www.google.com/maps/dir/?api=1&destination=Restaurant+Cafe+Diercksen+Strandallee+130+23683+Scharbeutz" rel="noopener">Route planen</a>
       </div>
       <div>
         <h2>Öffnungszeiten</h2>
-        <p>Donnerstag bis Dienstag<br>11.30 bis 21.00 Uhr<br>durchgehend warme Küche<br>Mittwoch Ruhetag</p>
-        <a href="aktuelles.html">Sonderzeiten und Ferien</a>
+        <p>Donnerstag bis Dienstag<br>11.30 bis 21.00 Uhr, durchgehend warme Küche<br>Mittwoch Ruhetag</p>
+        <a href="aktuelles.html">Sonderzeiten und Betriebsferien</a>
       </div>
       <div>
         <h2>Reservierung</h2>
         <p><a href="tel:+49450375839">04503 75839</a><br><a href="mailto:info@restaurant-cafe-diercksen.de">info@restaurant-cafe-diercksen.de</a></p>
-        <p style="font-size:.88rem">Für Anfragen per E-Mail brauchen wir 24 Stunden Vorlauf.</p>
+        <p style="font-style:italic;font-size:.95rem">Für Anfragen per E-Mail benötigen wir 24 Stunden Vorlauf.</p>
       </div>
+    </div>
+    <div class="sozial">
+      <a href="https://www.instagram.com/restaurant_cafe_diercksen/" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor"/></svg></a>
+      <a href="https://www.facebook.com/Restaurantcafediercksen" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z" fill="currentColor"/></svg></a>
     </div>
     <div class="unten">
       <span>© <span data-jahr>2026</span> Restaurant Café Diercksen · a friend of Förster &amp; Friends</span>

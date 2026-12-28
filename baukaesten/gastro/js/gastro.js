@@ -288,9 +288,11 @@
     function personenSetzen(n) {
       n = Math.max(1, Math.min(40, n));
       personen.value = n; personenOut.textContent = n;
-      stuehle.innerHTML = '';
-      for (var i = 0; i < Math.min(n, 12); i++) stuehle.insertAdjacentHTML('beforeend', STUHL);
-      if (n > 12) stuehle.insertAdjacentHTML('beforeend', '<span class="mehr">+' + (n - 12) + '</span>');
+      if (stuehle) {
+        stuehle.innerHTML = '';
+        for (var i = 0; i < Math.min(n, 12); i++) stuehle.insertAdjacentHTML('beforeend', STUHL);
+        if (n > 12) stuehle.insertAdjacentHTML('beforeend', '<span class="mehr">+' + (n - 12) + '</span>');
+      }
       pruefen();
     }
     $$('[data-pers]', f).forEach(function (b) { b.addEventListener('click', function () { personenSetzen(+personen.value + +b.getAttribute('data-pers')); }); });
