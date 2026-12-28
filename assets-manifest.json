@@ -1,6 +1,4 @@
 [
- {"url": "https://restaurant-cafe-diercksen.de/", "path": ".preview-cache/diercksen/mirror", "mode": "mirror", "depth": 2},
- {"url": "https://restaurant-cafe-diercksen.de/", "path": ".preview-cache/diercksen/shot-desktop.png", "mode": "shot", "width": "1440"},
- {"url": "https://restaurant-cafe-diercksen.de/", "path": ".preview-cache/diercksen/shot-handy.png", "mode": "shot", "device": "iPhone 13"},
- {"url": "https://restaurant-cafe-diercksen.de/", "path": ".preview-cache/diercksen/render.html", "mode": "render"}
+ {"url": "https://www.instagram.com/restaurant_cafe_diercksen/embed/", "path": ".preview-cache/diercksen/ig-embed.html", "mode": "render"},
+ {"url": "https://www.instagram.com/restaurant_cafe_diercksen/embed/", "path": ".preview-cache/diercksen/ig-embed.png", "mode": "shot", "width": "1000"}
 ]
