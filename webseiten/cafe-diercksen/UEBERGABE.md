@@ -4,8 +4,8 @@ Statische Website im klassischen Stil (Garamond-Schriften, Bordeaux und Messing,
 Webspace laden (Startseite `index.html`). Größe etwa 4,4 MB, davon 3 MB Speisekarten-PDFs.
 
 ## Seiten
-Start · Speisekarte · Mittagstisch · Kinderkarte · Öffnungszeiten (Kalender, Silvester) ·
-Unser Haus (Gastraum, Terrasse, Anfahrt, Karte per Klick) · Reservierung · Impressum · Datenschutz
+Start · Speisekarte · Mittagstisch · Kinderkarte · Öffnungszeiten (Termine, Kalender, Silvester) ·
+Haus und Anfahrt (Gastraum, Terrasse, Anfahrt, Karte per Klick) · Reservierung · Impressum · Datenschutz
 
 ## Gadgets
 - Live-Status „Jetzt geöffnet bis 21.00 Uhr“, kennt Mittwoch-Ruhetag, die Sonderöffnung 26.12.–05.01.
@@ -14,6 +14,16 @@ Unser Haus (Gastraum, Terrasse, Anfahrt, Karte per Klick) · Reservierung · Imp
 - Speisekarte mit Suche, Veggie-Filter und Merkzettel (mit Summe, druckbar).
 - Reservierung: prüft Ruhetag, Ferien und 24 Stunden Vorlauf, schreibt die E-Mail fertig vor.
 - Silvester-Abschnitt und Ferien-Hinweise verschwinden nach ihrem Datum von selbst.
+
+## Auf dem Handy
+- Feste Leiste unten mit „Anrufen“ und „Reservieren“, auf jeder Seite in Daumenreichweite.
+- Startseite: Aquarell direkt unter der Überschrift, Ferien-Hinweis vor der Heute-Tafel.
+- Speisekarte: erstes Gericht früher sichtbar, Kapitelleiste läuft mit und zeigt das aktive Kapitel,
+  Merkzettel öffnet als Blatt von unten (schließen per ×, Tippen daneben oder Escape).
+- Öffnungszeiten: Terminliste statt drei Monatskalender, Kalender zum Aufklappen.
+- Reservierung: heute nur noch Uhrzeiten ab jetzt, bei weniger als 24 Stunden erst der Hinweis aufs
+  Telefon, Pflichtfelder markiert, Felder ab 16 px (kein Zoomen auf dem iPhone).
+- Messing-Schrift und Feldränder dunkler für bessere Lesbarkeit (Kontrast nach WCAG AA).
 
 ## Pflege (für uns)
 Öffnungszeiten, Sonderzeiten und Ferien stehen in `HAUS_DATEN` im Generator

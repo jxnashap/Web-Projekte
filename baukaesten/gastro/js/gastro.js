@@ -96,7 +96,7 @@
       if (bar) bar.style.width = (m < a ? 0 : (1 - p) * 100) + '%';
       if (!txt) return;
       if (m < a) txt.textContent = 'Ab ' + uhr(z.info.auf) + ' bis ' + uhr(H.mittagBis);
-      else if (m < e) { var rest = e - m; txt.textContent = 'Noch ' + (rest >= 60 ? Math.floor(rest / 60) + ' Std. ' : '') + (rest % 60) + ' Min. Mittagstisch'; }
+      else if (m < e) { var rest = e - m; var st = Math.floor(rest / 60), mi = rest % 60; txt.textContent = 'Heute noch ' + (st ? (mi >= 45 ? 'knapp ' + (st + 1) + (st + 1 === 1 ? ' Stunde' : ' Stunden') : (mi <= 15 ? 'rund ' : 'gut ') + st + (st === 1 ? ' Stunde' : ' Stunden')) : mi + ' Minuten'); }
       else txt.textContent = 'Für heute vorbei, morgen wieder ab ' + uhr((naechsteOeffnung(t) || { info: z.info }).info.auf);
     });
     /* Analoge Uhr */
@@ -160,6 +160,8 @@
       nav.classList.toggle('offen', offen);
       knopf.setAttribute('aria-expanded', offen ? 'true' : 'false');
       d.body.style.overflow = offen ? 'hidden' : '';
+      d.documentElement.classList.toggle('menue-offen', offen);
+      $$('main, .kopf, .infoleiste, footer, .aktionsleiste, .bon-knopf').forEach(function (el) { if (offen) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
       if (offen) { var a = $('nav a', nav); if (a) a.focus(); } else knopf.focus();
     }
     knopf.addEventListener('click', function () { setze(true); });
@@ -183,8 +185,12 @@
         if (ok) n++;
       });
       $$('.gruppe', liste).forEach(function (gr) { gr.hidden = !$$('.gericht', gr).some(function (g) { return !g.hidden; }); });
-      if (treffer) treffer.textContent = (q || nurVeg) ? n + (n === 1 ? ' Gericht passt' : ' Gerichte passen') : '';
+      if (treffer) treffer.textContent = (q || nurVeg) && n ? n + (n === 1 ? ' Gericht passt' : ' Gerichte passen') : '';
+      var leer = $('[data-leer]'); if (leer) leer.hidden = n > 0;
+      $$('.kapitel a').forEach(function (a) { var gr = $(a.getAttribute('href')); if (gr) a.parentNode.hidden = gr.hidden; });
     }
+    var zurueck = $('[data-zuruecksetzen]');
+    if (zurueck) zurueck.addEventListener('click', function () { if (suche) suche.value = ''; if (veg) veg.checked = false; filtern(); if (suche) suche.focus(); });
     if (suche) suche.addEventListener('input', filtern);
     if (veg) veg.addEventListener('change', filtern);
 
@@ -197,7 +203,7 @@
           links.forEach(function (a) {
             var an = a.getAttribute('href') === '#' + e.target.id;
             a.classList.toggle('aktiv', an);
-            if (an && a.scrollIntoView && window.innerWidth < 960) { var ol = a.closest('.kapitel'); if (ol) ol.scrollTo({ left: a.offsetLeft - 16, behavior: ruhig ? 'auto' : 'smooth' }); }
+            if (an && a.scrollIntoView && window.innerWidth < 960) { var ol = a.closest('ol'); if (ol) ol.scrollTo({ left: a.parentNode.offsetLeft - ol.offsetLeft - 20, behavior: ruhig ? 'auto' : 'smooth' }); }
           });
         });
       }, { rootMargin: '-30% 0px -60% 0px' });
@@ -215,7 +221,7 @@
       var ids = Object.keys(merk).filter(function (k) { return merk[k] > 0; });
       var anzahl = ids.reduce(function (s, k) { return s + merk[k]; }, 0);
       if (bonKnopf) { bonKnopf.classList.toggle('da', anzahl > 0); $('.zahl', bonKnopf).textContent = anzahl; }
-      gerichte.forEach(function (g) { var b = $('.merken', g); if (b) { var an = merk[g.id] > 0; b.classList.toggle('gemerkt', an); b.setAttribute('aria-pressed', an ? 'true' : 'false'); } });
+      gerichte.forEach(function (g) { var b = $('.merken', g); if (b) { var an = merk[g.id] > 0; b.classList.toggle('gemerkt', an); b.setAttribute('aria-pressed', an ? 'true' : 'false'); b.textContent = merk[g.id] > 1 ? merk[g.id] + '×' : '+'; } });
       if (!bon) return;
       var ul = $('ul', bon), summe = 0;
       ul.innerHTML = '';
@@ -225,9 +231,11 @@
         var c = +g.getAttribute('data-preis') * merk[k];
         summe += c;
         var li = d.createElement('li');
-        li.innerHTML = '<span>' + merk[k] + '×</span><span></span><span>' + euro(c) + '</span><button type="button" aria-label="Eins weniger">−</button>';
+        li.innerHTML = '<span>' + merk[k] + '×</span><span></span><span>' + euro(c) + '</span><span class="mengen"><button type="button" aria-label="Eins weniger">−</button><button type="button" aria-label="Eins mehr">+</button></span>';
         li.children[1].textContent = g.getAttribute('data-name');
-        li.querySelector('button').addEventListener('click', function () { merk[k]--; if (merk[k] <= 0) delete merk[k]; speichern(); zeichnen(); });
+        var bt = li.querySelectorAll('button');
+        bt[0].addEventListener('click', function () { merk[k]--; if (merk[k] <= 0) delete merk[k]; speichern(); zeichnen(); });
+        bt[1].addEventListener('click', function () { merk[k]++; speichern(); zeichnen(); });
         ul.appendChild(li);
       });
       $('.summe b', bon).textContent = euro(summe);
@@ -243,10 +251,17 @@
       });
     });
     if (bonKnopf && bon) {
-      bonKnopf.addEventListener('click', function () { bon.hidden = !bon.hidden; bonKnopf.setAttribute('aria-expanded', bon.hidden ? 'false' : 'true'); });
-      var leeren = $('[data-leeren]', bon), schliessen = $('[data-schliessen]', bon), drucken = $('[data-drucken]', bon);
-      if (leeren) leeren.addEventListener('click', function () { merk = {}; speichern(); zeichnen(); });
-      if (schliessen) schliessen.addEventListener('click', function () { bon.hidden = true; bonKnopf.setAttribute('aria-expanded', 'false'); bonKnopf.focus(); });
+      function bonZeigen(an, fokusZurueck) {
+        bon.hidden = !an; bonKnopf.setAttribute('aria-expanded', an ? 'true' : 'false');
+        d.documentElement.classList.toggle('bon-offen', an);
+        if (an) { var h = $('h2', bon); if (h) h.focus({ preventScroll: true }); } else if (fokusZurueck) bonKnopf.focus();
+      }
+      bonKnopf.addEventListener('click', function () { bonZeigen(bon.hidden); });
+      var leeren = $('[data-leeren]', bon), drucken = $('[data-drucken]', bon);
+      if (leeren) leeren.addEventListener('click', function () { merk = {}; speichern(); zeichnen(); bonZeigen(false, true); });
+      $$('[data-schliessen]', bon).forEach(function (x) { x.addEventListener('click', function () { bonZeigen(false, true); }); });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !bon.hidden) bonZeigen(false, true); });
+      d.addEventListener('pointerdown', function (e) { if (!bon.hidden && !bon.contains(e.target) && !bonKnopf.contains(e.target)) bonZeigen(false); });
       if (drucken) drucken.addEventListener('click', function () { window.print(); });
     }
     zeichnen();
@@ -301,6 +316,7 @@
       var info = datum.value ? tagInfo(new Date(datum.value + 'T12:00')) : null;
       var auf = info && info.art === 'offen' ? minuten(info.auf) : 690, zu = info && info.art === 'offen' ? minuten(info.zu) : 1260;
       zeit.innerHTML = '<option value="">Bitte wählen</option>';
+      if (datum.value === iso(jetzt())) { var nj = jetzt(); auf = Math.max(auf, Math.ceil((nj.getHours() * 60 + nj.getMinutes() + 30) / 30) * 30); }
       for (var m = auf; m <= zu - 60; m += 30) {
         var s = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
         zeit.insertAdjacentHTML('beforeend', '<option value="' + s + '">' + uhr(s) + '</option>');
@@ -323,12 +339,19 @@
       }
       return true;
     }
-    datum.addEventListener('change', function () { zeitenFuellen(); pruefen(); });
-    zeit.addEventListener('change', pruefen);
+    function zuruecksetzen() { f.removeAttribute('data-trotzdem'); var s = $('button[type=submit]', f); if (s && s.getAttribute('data-text')) s.textContent = s.getAttribute('data-text'); }
+    datum.addEventListener('change', function () { zuruecksetzen(); zeitenFuellen(); pruefen(); });
+    zeit.addEventListener('change', function () { zuruecksetzen(); pruefen(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var ok = pruefen();
-      if (ok === false) { datum.focus(); return; }
+      if (ok === false) { meldung.tabIndex = -1; meldung.focus(); return; }
+      var senden = $('button[type=submit]', f);
+      if (ok === 'kurz' && !f.hasAttribute('data-trotzdem')) {
+        f.setAttribute('data-trotzdem', '');
+        if (senden) { senden.setAttribute('data-text', senden.textContent); senden.textContent = 'Trotzdem per E-Mail anfragen'; }
+        meldung.tabIndex = -1; meldung.focus(); return;
+      }
       if (!f.reportValidity()) return;
       var dt = new Date(datum.value + 'T12:00');
       var zeilen = [
@@ -345,7 +368,7 @@
       var betreff = 'Reservierungsanfrage ' + datumKurz(datum.value) + ', ' + uhr(zeit.value) + ', ' + personen.value + ' Pers.';
       location.href = 'mailto:' + f.getAttribute('data-mail') + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(zeilen.join('\n'));
       var z = $('[data-zettel]');
-      if (z) { z.hidden = false; $('[data-zettel-text]', z).textContent = TAGE[dt.getDay()] + ', ' + datumKurz(datum.value) + ' um ' + uhr(zeit.value) + ' für ' + personen.value + (personen.value === '1' ? ' Person' : ' Personen'); z.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'center' }); }
+      if (z) { z.hidden = false; $('[data-zettel-text]', z).textContent = TAGE[dt.getDay()] + ', ' + datumKurz(datum.value) + ' um ' + uhr(zeit.value) + ' für ' + personen.value + (personen.value === '1' ? ' Person' : ' Personen'); z.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'center' }); z.focus({ preventScroll: true }); }
     });
     zeitenFuellen();
     personenSetzen(+personen.value || 2);
@@ -365,6 +388,7 @@
         f.style.cssText = 'width:100%;height:100%;border:0';
         box.innerHTML = '';
         box.appendChild(f);
+        f.tabIndex = -1; f.focus({ preventScroll: true });
       });
     });
   }
@@ -372,6 +396,14 @@
   /* ── Jahr im Fuß, Kopf beim Scrollen ── */
   function kleinkram() {
     $$('[data-jahr]').forEach(function (el) { el.textContent = jetzt().getFullYear(); });
+    /* Hinweis „zusätzlich Mittagskarte“ nur während des Mittagstischs */
+    if (H) $$('[data-nur-mittag]').forEach(function (el) {
+      var t = jetzt(), info = tagInfo(t), m = t.getHours() * 60 + t.getMinutes();
+      el.hidden = !(info.art === 'offen' && H.mittagBis && m >= minuten(info.auf) && m < minuten(H.mittagBis));
+    });
+    /* Kalender auf dem Handy eingeklappt, die Terminliste steht darüber */
+    var kb = $('[data-kalender-box]');
+    if (kb && window.matchMedia('(max-width: 560px)').matches) { kb.open = false; $$('.rv', kb).forEach(function (el) { el.classList.add('is-in'); }); }
     var seit = $('[data-seit]');
     if (seit) seit.textContent = jetzt().getFullYear() - +seit.getAttribute('data-seit');
   }

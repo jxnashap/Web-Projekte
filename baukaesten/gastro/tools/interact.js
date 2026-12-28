@@ -1,6 +1,7 @@
 /* Interaktionstest Baukasten „gastro“: node interact.js <site-dir> [out-dir]
    Prüft Öffnungsstatus zu Stichzeiten (?zeit=), Kalender, Speisekarten-Filter, Merkzettel,
-   Zufallsteller und die Prüfungen im Reservierungsformular. Exit 1 bei Fehlern. */
+   Zufallsteller, die Prüfungen im Reservierungsformular und die Handy-Bedienung
+   (Schnellzugriff, Menü, Kapitelleiste, Merkzettel-Blatt). Exit 1 bei Fehlern. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path');
 let chromium;
@@ -35,10 +36,10 @@ srv.listen(0, '127.0.0.1', async () => {
   await page.goto(B + 'index.html?zeit=2027-01-02T12:00');
   pruef(!(await page.$eval('[data-bis="2027-02-12"]', el => el.hidden)), 'Ferien-Hinweis sichtbar am 02.01.');
   await page.goto(B + 'aktuelles.html?zeit=2027-01-02T12:00');
-  pruef(await page.$eval('section[data-bis="2027-01-01"]', el => el.hidden), 'Silvester-Abschnitt nach Silvester ausgeblendet');
+  pruef(await page.$eval('section[data-bis="2026-12-31"]', el => el.hidden), 'Silvester-Abschnitt nach Silvester ausgeblendet');
   await page.goto(B + 'aktuelles.html?zeit=2026-12-28T12:00');
   const kal = await page.$$eval('.tag', els => ({ n: els.length, ferien: els.filter(e => e.classList.contains('ferien')).length, sonder: els.filter(e => e.classList.contains('sonder')).length, heute: els.filter(e => e.classList.contains('heute')).length }));
-  pruef(kal.n === 62 && kal.ferien === 26 && kal.sonder === 11 && kal.heute === 1, 'Kalender Dez/Jan: ' + JSON.stringify(kal));
+  pruef(kal.n === 90 && kal.ferien === 38 && kal.sonder === 11 && kal.heute === 1, 'Kalender Dez bis Feb: ' + JSON.stringify(kal));
   if (OUT) await page.screenshot({ path: path.join(OUT, 'i-kalender.png'), fullPage: false, clip: { x: 0, y: 500, width: 1280, height: 700 } }).catch(() => {});
 
   await page.goto(B + 'speisekarte.html?zeit=2026-12-28T13:00');
@@ -83,6 +84,70 @@ srv.listen(0, '127.0.0.1', async () => {
   await page.waitForTimeout(600);
   pruef(!(await page.$eval('[data-zettel]', e => e.hidden)), 'Bestätigung nach dem Absenden erscheint');
   if (OUT) await page.screenshot({ path: path.join(OUT, 'i-reservieren.png'), fullPage: true });
+
+  /* ── Handy: Schnellzugriff, Menü, Kapitelleiste, Merkzettel-Blatt, Formular ── */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const m = await ctx.newPage();
+  m.on('pageerror', e => pruef(false, 'JS-Fehler (Handy): ' + e.message));
+  await m.goto(B + 'index.html?zeit=2026-12-28T13:00');
+  if (await m.$('.aktionsleiste')) {
+    const leiste = await m.$eval('.aktionsleiste', e => { const r = e.getBoundingClientRect(); return { sichtbar: getComputedStyle(e).display !== 'none', unten: Math.round(r.bottom), h: Math.round(r.height) }; });
+    pruef(leiste.sichtbar && leiste.unten === 844 && leiste.h >= 56, 'Schnellzugriff unten sichtbar: ' + JSON.stringify(leiste));
+    await m.evaluate(() => window.scrollTo(0, 3000));
+    pruef(await m.$eval('.aktionsleiste', e => e.getBoundingClientRect().bottom === innerHeight), 'Schnellzugriff bleibt beim Scrollen');
+    await m.click('.kopf .menueknopf');
+    pruef(await m.$eval('.aktionsleiste', e => getComputedStyle(e).display === 'none'), 'Schnellzugriff weg bei offenem Menü');
+    pruef(await m.$eval('main', e => e.hasAttribute('inert')), 'Hintergrund ist bei offenem Menü gesperrt (inert)');
+    await m.keyboard.press('Escape');
+    pruef(!(await m.$eval('main', e => e.hasAttribute('inert'))), 'Escape schließt Menü und gibt Seite frei');
+  }
+  const gem = await m.$eval('.gemaelde', e => Math.round(e.getBoundingClientRect().top + scrollY)).catch(() => null);
+  if (gem !== null) pruef(gem < 700, 'Aquarell im ersten Bildschirm (oben bei ' + gem + ' px)');
+
+  await m.goto(B + 'speisekarte.html?zeit=2026-12-28T13:00');
+  await m.evaluate(() => localStorage.clear());
+  const erstes = await m.$eval('.gericht', e => Math.round(e.getBoundingClientRect().top + scrollY));
+  pruef(erstes < 1000, 'Erstes Gericht beginnt bei ' + erstes + ' px');
+  if (await m.$('[data-nur-mittag]')) pruef(!(await m.$eval('[data-nur-mittag]', e => e.hidden)), 'Hinweis auf Mittagskarte um 13 Uhr sichtbar');
+  const letzte = await m.$$eval('.gruppe', g => g[g.length - 1].id);
+  await m.evaluate(id => document.getElementById(id).scrollIntoView(), letzte);
+  await m.waitForTimeout(900);
+  const kap = await m.$eval('.kapitel a.aktiv', a => { const r = a.getBoundingClientRect(); return { text: a.textContent.trim(), l: Math.round(r.left), r: Math.round(r.right) }; }).catch(() => null);
+  pruef(kap && kap.l >= 0 && kap.r <= 390, 'Aktives Kapitel in der Leiste sichtbar: ' + JSON.stringify(kap));
+  await m.evaluate(() => window.scrollTo(0, 0));
+  await m.fill('#suche', 'xyzzy');
+  pruef(!(await m.$eval('[data-leer]', e => e.hidden)), 'Leere Suche zeigt Hinweis');
+  const alle = (await m.$$('.gericht')).length;
+  await m.click('[data-zuruecksetzen]');
+  pruef((await m.$$('.gericht:not([hidden])')).length === alle, 'Suche zurücksetzen zeigt wieder alle Gerichte');
+  const plus = await m.$$('.merken');
+  await plus[2].click(); await plus[2].click();
+  pruef((await plus[2].textContent()).trim() === '2×', 'Merken-Knopf zeigt Anzahl 2×');
+  await m.click('.bon-knopf');
+  await m.waitForTimeout(500);
+  const blatt = await m.$eval('.bon', e => { const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), u: Math.round(r.bottom) }; });
+  pruef(blatt.l === 0 && blatt.r === 390 && blatt.u === 844, 'Merkzettel als Blatt von unten: ' + JSON.stringify(blatt));
+  const akt = await m.$eval('.bon .aktionen', e => e.getBoundingClientRect().bottom <= innerHeight);
+  pruef(akt, 'Drucken/Leeren ohne Scrollen erreichbar');
+  if (OUT) await m.screenshot({ path: path.join(OUT, 'i-handy-merkzettel.png') });
+  await m.keyboard.press('Escape');
+  pruef(await m.$eval('.bon', e => e.hidden), 'Escape schließt Merkzettel');
+  await m.click('.bon-knopf');
+  await m.touchscreen.tap(195, 120);
+  pruef(await m.$eval('.bon', e => e.hidden), 'Tippen daneben schließt Merkzettel');
+
+  await m.goto(B + 'reservieren.html?zeit=2026-12-28T13:00');
+  await m.fill('#datum', '2026-12-28');
+  const zeiten = await m.$$eval('#uhrzeit option', o => o.map(x => x.value).filter(Boolean));
+  pruef(zeiten[0] === '13:30', 'Heute nur Uhrzeiten ab jetzt (erste: ' + zeiten[0] + ')');
+  await m.fill('#datum', '2026-12-29'); await m.selectOption('#uhrzeit', '12:00');
+  await m.fill('#name', 'Test'); await m.fill('#telefon', '0451 1');
+  await m.click('button[type=submit]');
+  pruef(/Trotzdem/.test(await m.textContent('button[type=submit]')) && await m.$eval('[data-zettel]', e => e.hidden), 'Kurzfristig: erst Hinweis, Knopf wird „Trotzdem per E-Mail anfragen“');
+  const fs16 = await m.$$eval('.feld input, .feld select, .feld textarea', els => els.every(e => parseFloat(getComputedStyle(e).fontSize) >= 16));
+  pruef(fs16, 'Alle Formularfelder ≥ 16 px (kein Zoom auf dem iPhone)');
+  if (OUT) await m.screenshot({ path: path.join(OUT, 'i-handy-reservieren.png'), fullPage: false });
+  await ctx.close();
   await browser.close(); srv.close();
   console.log(fehler ? `\nERGEBNIS: ${fehler} Fehler` : '\nERGEBNIS: alles grün');
   process.exit(fehler ? 1 : 0);

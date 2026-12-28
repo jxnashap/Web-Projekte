@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -162,16 +163,16 @@ SEITEN = [  # (datei, menüname)
     ("mittagstisch.html", "Mittagstisch"),
     ("kinderkarte.html", "Kinderkarte"),
     ("aktuelles.html", "Öffnungszeiten"),
-    ("haus.html", "Unser Haus"),
+    ("haus.html", "Haus und Anfahrt"),
 ]
 WEITER = {
     "index.html": ("speisekarte.html", "Speisekarte"),
     "speisekarte.html": ("mittagstisch.html", "Mittagstisch"),
     "mittagstisch.html": ("kinderkarte.html", "Kinderkarte"),
     "kinderkarte.html": ("aktuelles.html", "Öffnungszeiten"),
-    "aktuelles.html": ("haus.html", "Unser Haus"),
+    "aktuelles.html": ("haus.html", "Haus und Anfahrt"),
     "haus.html": ("reservieren.html", "Reservierung"),
-    "reservieren.html": ("index.html", "Startseite"),
+    "reservieren.html": ("haus.html", "Haus und Anfahrt"),
 }
 ROEMISCH = ["I", "II", "III", "IV", "V", "VI", "VII"]
 
@@ -223,7 +224,7 @@ def kopf(datei: str, titel: str, beschreibung: str) -> str:
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(voll)}</title>
 <meta name="description" content="{E(beschreibung)}">
 <meta name="theme-color" content="#6b1824">
@@ -245,7 +246,7 @@ def kopf(datei: str, titel: str, beschreibung: str) -> str:
 <div class="infoleiste">
   <div class="wrap">
     <span class="status" data-status data-zustand="zu"><span class="punkt" aria-hidden="true"></span><span class="text">Donnerstag bis Dienstag 11.30 bis 21.00 Uhr</span></span>
-    <span><a href="tel:{TEL_LINK}">{TEL_ANZEIGE}</a> <span class="trenner" aria-hidden="true">&nbsp;·&nbsp;</span> <a class="mail" href="mailto:{MAIL}">{MAIL}</a></span>
+    <span><a href="tel:{TEL_LINK}">Tel. {TEL_ANZEIGE}</a> <span class="trenner" aria-hidden="true">&nbsp;·&nbsp;</span> <a class="mail" href="mailto:{MAIL}">{MAIL}</a></span>
   </div>
 </div>
 <header class="kopf">
@@ -256,22 +257,24 @@ def kopf(datei: str, titel: str, beschreibung: str) -> str:
   <nav class="hauptnav" aria-label="Hauptmenü"><div class="wrap">{navlinks}</div></nav>
 </header>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menü">
-  <button class="menueknopf zu" type="button" style="display:inline-flex">Schließen</button>
+  <div class="mnav-kopf"><a class="logo" href="index.html"><small>Restaurant Café</small><span>Diercksen</span></a>
+  <button class="menueknopf zu" type="button" style="display:inline-flex">Schließen</button></div>
   <nav aria-label="Mobiles Menü">{mnav}</nav>
   <a class="knopf" href="reservieren.html">Tisch reservieren</a>
-  <p style="margin-top:1.25rem;text-align:center"><a href="tel:{TEL_LINK}">{TEL_ANZEIGE}</a></p>
+  <a class="knopf hell" href="tel:{TEL_LINK}">Anrufen · {TEL_ANZEIGE}</a>
+  <p class="mnav-adresse">{STRASSE}, Scharbeutz · <a href="{ROUTE}" rel="noopener">Route planen</a></p>
 </div>
 <main id="inhalt">
 """
 
 
-def krumen(titel: str) -> str:
-    return (f'<nav class="krumen wrap" aria-label="Brotkrumen"><ol><li><a href="index.html">Start</a></li>'
+def krumen(titel: str, klasse: str = "wrap") -> str:
+    return (f'<nav class="krumen {klasse}" aria-label="Brotkrumen"><ol><li><a href="index.html">Start</a></li>'
             f'<li aria-current="page">{E(titel)}</li></ol></nav>')
 
 
-def seitenkopf(vorzeile: str, titel: str, lead: str, extra: str = "") -> str:
-    return f"""<section class="seitenkopf">
+def seitenkopf(vorzeile: str, titel: str, lead: str, extra: str = "", klasse: str = "") -> str:
+    return f"""<section class="seitenkopf {klasse}">
   <div class="wrap">
     <p class="vorzeile rv">{E(vorzeile)}</p>
     <h1 class="rv d1">{titel}</h1>
@@ -286,7 +289,7 @@ def seitenkopf(vorzeile: str, titel: str, lead: str, extra: str = "") -> str:
 def weiter(datei: str) -> str:
     ziel, text = WEITER[datei]
     return f"""<div class="wrap"><div class="weiter">
-  <a class="textlink" href="tel:{TEL_LINK}">Telefon {TEL_ANZEIGE}</a>
+  <a class="textlink" href="tel:{TEL_LINK}">Tel. {TEL_ANZEIGE}</a>
   <a class="naechste" href="{ziel}"><small>Weiter</small><span>{E(text)}</span></a>
 </div></div>
 """
@@ -320,11 +323,15 @@ def fuss() -> str:
       <a href="{FACEBOOK}" rel="noopener" aria-label="Facebook">{ICON['fb']}</a>
     </div>
     <div class="unten">
-      <span>© <span data-jahr>2026</span> {NAME} · a friend of Förster &amp; Friends</span>
+      <span>© <span data-jahr>2026</span> {NAME}<span class="umbruch"> · </span>a friend of Förster &amp; Friends</span>
       <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
     </div>
   </div>
 </footer>
+<nav class="aktionsleiste" aria-label="Schnellzugriff">
+  <a href="tel:{TEL_LINK}">{ICON['tel']}<span>Anrufen</span></a>
+  <a href="reservieren.html#formular">{ICON['uhr']}<span>Reservieren</span></a>
+</nav>
 <script src="js/gastro.js" defer></script>
 </body>
 </html>
@@ -337,7 +344,7 @@ def gericht_html(i: str, x: dict, merken=True) -> str:
     extra = ""
     if x["extra"]:
         extra = '<div class="extra"><ul>' + "".join(f"<li>{E(e)}</li>" for e in x["extra"]) + "</ul></div>"
-    knopf = (f'<button class="merken" type="button" aria-pressed="false" aria-label="{E(x["name"])} auf den Merkzettel">+</button>'
+    knopf = (f'<button class="merken" type="button" aria-pressed="false" aria-label="{E(x["name"])} merken">+</button>'
              if merken else "")
     vattr = " data-veg" if x["veg"] else ""
     return (f'<div class="gericht" id="{i}" data-name="{E(x["name"])}" data-preis="{x["preis"]}"{vattr}>'
@@ -347,12 +354,13 @@ def gericht_html(i: str, x: dict, merken=True) -> str:
 
 BON = """<button class="bon-knopf" type="button" aria-expanded="false" aria-controls="bon">Merkzettel <span class="zahl">0</span></button>
 <section class="bon" id="bon" hidden aria-label="Merkzettel">
-  <h2>Merkzettel</h2>
+  <button class="bon-zu" type="button" data-schliessen aria-label="Merkzettel schließen">×</button>
+  <h2 tabindex="-1">Merkzettel</h2>
   <p class="mitte">Restaurant Café Diercksen · Scharbeutz</p>
   <ul></ul>
   <p class="summe"><span>Summe</span><b>0,00 €</b></p>
   <p class="klein">Eine Gedankenstütze für Ihre Bestellung am Tisch. Bestellt wird bei uns im Restaurant. Der Zettel bleibt nur in Ihrem Browser.</p>
-  <div class="aktionen"><button type="button" data-drucken>Drucken</button><button type="button" data-leeren>Leeren</button><button type="button" data-schliessen>Schließen</button></div>
+  <div class="aktionen"><button type="button" data-drucken>Drucken</button><button type="button" data-leeren>Leeren</button></div>
 </section>
 """
 
@@ -369,16 +377,16 @@ def startseite() -> str:
     idx = [("speisekarte.html", "Speisekarte", "Vorspeisen, Suppen, Salate, Fisch, Fleisch und Klassiker"),
            ("mittagstisch.html", "Mittagstisch", "Täglich bis 17.00 Uhr"),
            ("kinderkarte.html", "Kinderkarte", "Für unsere kleinen Gäste"),
-           ("reservieren.html", "Reservierung", "Telefonisch oder per E-Mail mit 24 Stunden Vorlauf")]
+           ("reservieren.html", "Reservierung", "Telefonisch, per E-Mail mit 24 Stunden Vorlauf")]
     index = "".join(f'<li><a href="{d}"><span class="nr">{ROEMISCH[i]}.</span><span class="titel">{t}<small>{u}</small></span><span class="pfeil" aria-hidden="true">→</span></a></li>'
                     for i, (d, t, u) in enumerate(idx))
     s += f"""
 <section class="eingang">
   <div class="wrap">
-    <p class="vorzeile rv">Scharbeutz an der Ostsee · seit 1995</p>
+    <p class="vorzeile rv">Strandallee 130 · Scharbeutz · seit&nbsp;1995</p>
     <h1 class="rv d1">Traditionelles Restaurant,<br><em>frisch und lecker.</em></h1>
     {ZIER}
-    <p class="lead rv d2">Erleben Sie in Scharbeutz frische, hausgemachte Spezialitäten in gemütlicher Atmosphäre. Täglich außer mittwochs von 11.30 bis 21.00 Uhr, mit durchgehend warmer Küche.</p>
+    <p class="lead rv d2">Erleben Sie in Scharbeutz frische, hausgemachte Spezialitäten in gemütlicher Atmosphäre.</p>
     <div class="knopfzeile rv d3">
       <a class="knopf" href="reservieren.html">Tisch reservieren</a>
       <a class="knopf hell" href="speisekarte.html">Zur Speisekarte</a>
@@ -387,6 +395,17 @@ def startseite() -> str:
       <div class="rahmen">{bild("aquarell", "Aquarell: das Café Diercksen mit rot-weißer Markise, Terrassenstühlen und Baum davor", 703, 525, eager=True, sizes="(max-width: 900px) 100vw, 820px")}</div>
       <figcaption>Das Café Diercksen an der Strandallee, Aquarell von Gabi Dwars</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="abschnitt eng" data-bis="2027-02-12">
+  <div class="schmal">
+    <div class="hinweis rv">
+      <p class="vorzeile">Aktuelle Öffnungszeiten</p>
+      <h3>Jahreswechsel und Betriebsferien</h3>
+      <p>Vom <strong>26.12.2026</strong> bis einschließlich <strong>05.01.2027</strong> haben wir täglich ab 11.30 Uhr geöffnet, auch mittwochs. Vom <strong>06.01.</strong> bis einschließlich <strong>12.02.2027</strong> sind Betriebsferien. Reservierungen nehmen wir weiterhin gern telefonisch oder per E-Mail entgegen.</p>
+      <p><a class="textlink" href="aktuelles.html">Alle Termine ansehen</a></p>
+    </div>
   </div>
 </section>
 
@@ -401,7 +420,7 @@ def startseite() -> str:
       <div>
         <span class="etikett">Küche</span>
         <p class="gross" data-heute-zeiten>11.30 bis 21.00 Uhr</p>
-        <p class="klein">durchgehend warme Küche, Mittwoch Ruhetag</p>
+        <p class="klein">durchgehend warme Küche</p>
       </div>
       <div data-mittag>
         <span class="etikett">Mittagstisch</span>
@@ -413,24 +432,13 @@ def startseite() -> str:
   </div>
 </section>
 
-<section class="abschnitt eng" data-bis="2027-02-12">
-  <div class="schmal">
-    <div class="hinweis rv">
-      <p class="vorzeile">Aktuelle Öffnungszeiten</p>
-      <h3>Jahreswechsel und Betriebsferien</h3>
-      <p>Vom <strong>26.12.2026 bis einschließlich 05.01.2027</strong> haben wir täglich ab 11.30 Uhr für Sie geöffnet. Vom <strong>06.01. bis einschließlich 12.02.2027</strong> befinden wir uns in den Betriebsferien. Reservierungen nehmen wir selbstverständlich weiterhin gern telefonisch oder per E-Mail entgegen.</p>
-      <p><a class="textlink" href="aktuelles.html">Kalender ansehen</a></p>
-    </div>
-  </div>
-</section>
-
 <section class="abschnitt">
   <div class="wrap zwei">
     <div>
       <p class="vorzeile rv">Willkommen</p>
       <h2 class="rv d1">Willkommen im Restaurant <em>Café Diercksen</em></h2>
       <div class="zier links rv d1" aria-hidden="true"><i></i></div>
-      <p class="rv d2">Genießen Sie bei uns täglich von 11.30 Uhr bis 21.00 Uhr durchgehend warme Küche (Mittwoch Ruhetag). Unser Restaurant bietet Ihnen eine vielfältige Auswahl an traditionellen und frischen Gerichten, die mit viel Liebe und Sorgfalt zubereitet werden.</p>
+      <p class="rv d2">Unser Restaurant bietet Ihnen eine vielfältige Auswahl an traditionellen und frischen Gerichten, die mit viel Liebe und Sorgfalt zubereitet werden.</p>
       <p class="rv d2">Ob zum Mittagessen oder Abendessen: Wir verwöhnen Sie mit kulinarischen Köstlichkeiten und herzlicher Gastfreundschaft.</p>
     </div>
     <div class="karte-klein rv d1">
@@ -464,7 +472,7 @@ def startseite() -> str:
       <figure class="rv d1"><div class="rahmen">{bild("tisch-hoch", "Gedeckter Tisch mit Weingläsern und Windlicht", 680, 800, sizes="(max-width: 900px) 50vw, 33vw")}</div><figcaption class="bildtext">Gedeckter Tisch</figcaption></figure>
       <figure class="rv d2"><div class="rahmen">{bild("terrasse-oben", "Terrasse des Café Diercksen unter dem Glasdach, von oben gesehen", 1080, 1080, sizes="(max-width: 900px) 100vw, 33vw")}</div><figcaption class="bildtext">Die Terrasse an der Strandallee</figcaption></figure>
     </div>
-    <p class="mitte rv" style="margin-top:2.4rem"><a class="knopf hell" href="haus.html">Unser Haus</a></p>
+    <p class="mitte rv" style="margin-top:2.4rem"><a class="knopf hell" href="haus.html">Haus und Anfahrt</a></p>
   </div>
 </section>
 """
@@ -476,9 +484,7 @@ def speisekarte() -> str:
     s = kopf("speisekarte.html", "Speisekarte", "Die Speisekarte des Restaurant Café Diercksen in Scharbeutz: Vorspeisen, Suppen, Salate, Klassiker, "
              "Nudeln, Fisch und Fleisch.")
     s += krumen("Speisekarte")
-    s += seitenkopf("Restaurant Café Diercksen", "Speisekarte",
-                    "Traditionelle und frische Gerichte, mit viel Liebe und Sorgfalt zubereitet.",
-                    f'<p class="rv d3" style="margin-top:1.6rem"><a class="textlink" href="pdf/speisekarte-restaurant-cafe-diercksen.pdf" download>Speisekarte als PDF</a></p>')
+    s += seitenkopf("Täglich ab 11.30 Uhr", "Speisekarte", "Traditionelle und frische Gerichte, mit viel Liebe und Sorgfalt zubereitet.", klasse="kompakt")
     s += f"""
 <nav class="kapitel" aria-label="Kapitel der Speisekarte"><ol>
   {''.join(f'<li><a href="#{k}">{E(t)}</a></li>' for k, t, _, _ in SPEISEKARTE)}
@@ -489,7 +495,10 @@ def speisekarte() -> str:
       <label class="suche"><span class="sr">Gericht suchen</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input id="suche" type="search" placeholder="Gericht suchen" autocomplete="off"></label>
       <label class="haken"><input id="nur-veg" type="checkbox"> nur vegetarische Gerichte</label>
     </div>
+    <p class="filter-hinweis">Mit „+“ merken Sie sich Gerichte für Ihre Bestellung am Tisch. Bestellt wird bei uns im Restaurant.</p>
+    <p class="mittag-hinweis" data-nur-mittag hidden><a href="mittagstisch.html">Bis 17.00 Uhr zusätzlich: unsere Mittagskarte →</a></p>
     <p class="treffer" aria-live="polite"></p>
+    <p class="leer" data-leer hidden>Kein Gericht gefunden. <button class="textlink" type="button" data-zuruecksetzen>Suche zurücksetzen</button></p>
   </div>
   <div class="schmal" style="margin-top:1.4rem">
     <div class="karte-rahmen" data-karte>
@@ -503,7 +512,7 @@ def speisekarte() -> str:
     s += f"""
     </div>
     <p class="fussnote">Änderungen an unseren Gerichten berechnen wir mit 1,00 € pro Umbestellung. Alle Preise in Euro inklusive Mehrwertsteuer. * <span class="platzhalter">[PLATZHALTER: Bedeutung des Sternchens sowie Allergene und Zusatzstoffe ergänzen]</span></p>
-    <p class="fussnote">Mit + setzen Sie Gerichte auf Ihren Merkzettel.</p>
+    <p class="mitte" style="margin-top:1.6rem"><a class="textlink" href="pdf/speisekarte-restaurant-cafe-diercksen.pdf" download>Speisekarte als PDF</a></p>
   </div>
 </section>
 {BON}
@@ -521,7 +530,7 @@ def mittagstisch() -> str:
       <div><p class="gross" data-mittag-text>Täglich ab 11.30 bis 17.00 Uhr</p><p class="klein status" data-status data-zustand="zu" style="margin:0"><span class="punkt" aria-hidden="true"></span><span class="text">Mittwoch Ruhetag</span></p><div class="balken" aria-hidden="true"><i></i></div></div>
     </div>"""
     s += seitenkopf("Bis 17.00 Uhr", "Mittagstisch",
-                    "Gern servieren wir Ihnen mittags auch alle Gerichte aus unserer großen Speisekarte.", uhr)
+                    "Täglich außer mittwochs von 11.30 bis 17.00 Uhr. Gern servieren wir Ihnen mittags auch alle Gerichte unserer Speisekarte.", uhr, klasse="kompakt")
     s += f"""
 <section class="abschnitt eng">
   <div class="schmal">
@@ -533,14 +542,7 @@ def mittagstisch() -> str:
   </div>
 </section>
 <section class="abschnitt papier">
-  <div class="wrap zwei">
-    <div class="rahmen rv">{bild("erbsensuppe", "Erbseneintopf mit Brot im tiefen Teller", 680, 383)}</div>
-    <div>
-      <p class="vorzeile rv">Hausmannskost</p>
-      <h2 class="rv d1">Ehrlich und <em>hausgemacht</em></h2>
-      <p class="rv d2">Erbseneintopf mit Bockwurst, Matjesfilet „Holsteiner Art“ oder ein Stück Ostseedorsch mit Senfsahnesoße und Kartoffeln aus Gleschendorf: Unser Mittagstisch ist bodenständig und frisch.</p>
-    </div>
-  </div>
+  <div class="schmal"><figure class="rv" style="margin:0"><div class="rahmen">{bild("erbsensuppe", "Erbseneintopf mit Bockwurst und Brot im tiefen Teller", 680, 383)}</div><figcaption class="bildtext">Erbseneintopf mit Bockwurst</figcaption></figure></div>
 </section>
 """
     s += weiter("mittagstisch.html") + fuss()
@@ -552,7 +554,7 @@ def kinderkarte() -> str:
     s += krumen("Kinderkarte")
     gerichte = "".join(gericht_html(f"kind-{i}", x, merken=False) for i, x in enumerate(KINDERKARTE, 1))
     s += seitenkopf("Für unsere kleinen Gäste", "Kinderkarte",
-                    "Für Kinder halten wir eine eigene Karte mit kleineren Portionen bereit.")
+                    "Für Kinder halten wir eine eigene Karte mit kleineren Portionen bereit.", klasse="kompakt")
     s += f"""
 <section class="abschnitt eng">
   <div class="schmal">
@@ -563,7 +565,12 @@ def kinderkarte() -> str:
   </div>
 </section>
 <section class="abschnitt papier">
-  <div class="wrap"><div class="rahmen rv">{bild("gastraum-weit", "Heller Gastraum mit Holztischen und Lederstühlen", 1200, 500, sizes="100vw")}</div></div>
+  <div class="schmal mitte">
+    <p class="vorzeile rv">Mit der Familie</p>
+    <h2 class="rv d1">Kinderstuhl gewünscht?</h2>
+    <p class="rv d2">Geben Sie es bei der Reservierung einfach mit an.</p>
+    <p class="rv d3"><a class="knopf" href="reservieren.html#formular">Tisch reservieren</a></p>
+  </div>
 </section>
 """
     s += weiter("kinderkarte.html") + fuss()
@@ -579,35 +586,43 @@ def aktuelles() -> str:
                     "Donnerstag bis Dienstag von 11.30 bis 21.00 Uhr, durchgehend warme Küche. Mittwoch ist Ruhetag.",
                     '<p class="rv d3 status" data-status data-zustand="zu" style="margin-top:1.2rem;font-size:1.15rem"><span class="punkt" aria-hidden="true"></span><span class="text">Donnerstag bis Dienstag 11.30 bis 21.00 Uhr</span></p>')
     s += f"""
-<section class="abschnitt eng" data-bis="2027-02-12">
+<section class="abschnitt eng">
   <div class="schmal">
     <div class="hinweis rv">
-      <h3>Jahreswechsel und Betriebsferien</h3>
-      <p>Vom <strong>26.12.2026 bis einschließlich 05.01.2027</strong> haben wir täglich ab 11.30 Uhr für Sie geöffnet und freuen uns auf Ihren Besuch.</p>
-      <p>Vom <strong>06.01. bis einschließlich 12.02.2027</strong> befinden wir uns in den Betriebsferien. Reservierungen nehmen wir selbstverständlich weiterhin gern telefonisch oder per E-Mail entgegen: <a href="mailto:{MAIL}">{MAIL}</a></p>
+      <h3>Die nächsten Termine</h3>
+      <ul class="termine">
+        <li data-bis="2027-01-05"><b>26.12.2026 bis 05.01.2027</b><span>täglich ab 11.30 Uhr geöffnet, auch mittwochs</span></li>
+        <li data-bis="2027-02-12"><b>06.01. bis 12.02.2027</b><span>Betriebsferien</span></li>
+        <li data-bis="2027-03-31"><b>ab 13.02.2027</b><span>wieder Donnerstag bis Dienstag, 11.30 bis 21.00 Uhr</span></li>
+      </ul>
+      <p class="leise kursiv">Reservierungen nehmen wir auch während der Betriebsferien gern per E-Mail entgegen: <a href="mailto:{MAIL}">{MAIL}</a></p>
     </div>
   </div>
 </section>
 <section class="abschnitt eng">
   <div class="wrap">
-    <div class="kalender" data-kalender data-monate="2">
-      <noscript><p>Der Kalender benötigt JavaScript. Die Zeiten stehen oben im Text.</p></noscript>
-    </div>
-    <div class="legende" aria-label="Legende">
-      <span><i style="background:var(--weiss)"></i>geöffnet</span><span><i style="background:#efe3c8"></i>Sonderöffnung</span>
-      <span><i style="background:var(--elfenbein)"></i>Ruhetag</span><span><i style="background:var(--bordeaux-hell)"></i>Betriebsferien</span>
-    </div>
+    <details class="kalender-box" data-kalender-box open>
+      <summary>Kalender ansehen</summary>
+      <div class="kalender" data-kalender data-monate="3">
+        <noscript><p>Der Kalender benötigt JavaScript. Die Termine stehen oben.</p></noscript>
+      </div>
+      <div class="legende" aria-label="Legende">
+        <span><i class="l-offen"></i>geöffnet</span><span><i class="l-sonder"></i>Sonderöffnung</span>
+        <span><i class="l-ruhe"></i>Ruhetag</span><span><i class="l-ferien"></i>Betriebsferien</span>
+      </div>
+    </details>
   </div>
 </section>
-<section class="abschnitt papier" data-bis="2027-01-01">
+<section class="abschnitt papier" data-bis="2026-12-31">
   <div class="schmal">
     <div class="kopfzeile">
       <p class="vorzeile rv">Feiern Sie mit uns</p>
       <h2 class="rv d1">Silvester 2026</h2>
       <p class="rv d2"><span class="ausgebucht">Ausgebucht</span></p>
-      <p class="rv d2">Wir freuen uns sehr über die große Nachfrage und bedanken uns herzlich für Ihre zahlreichen Reservierungen. Unsere Silvesterveranstaltung ist bereits vollständig ausgebucht. Wir freuen uns darauf, gemeinsam mit unseren Gästen einen stimmungsvollen Jahreswechsel zu feiern.</p>
+      <p class="rv d2">Unsere Silvesterfeier ist vollständig ausgebucht. Herzlichen Dank für Ihre zahlreichen Reservierungen.</p>
     </div>
-    <div class="karte-rahmen menue-karte rv">
+    <details class="menue-details rv"><summary>Silvestermenü ansehen</summary>
+    <div class="karte-rahmen menue-karte">
       <h2>Silvestermenü</h2>
       {ZIER}
       <h3>Vorspeisen</h3><ul>{vor}</ul>
@@ -615,7 +630,7 @@ def aktuelles() -> str:
       <h3>Dessert</h3><ul><li>{E(SILVESTER['dessert'])}</li></ul>
       <p class="preis">{SILVESTER['preis']}</p>
       <p class="leise kursiv" style="margin:0">Kinder essen nach der Kinderkarte. Veranstaltungsende 22.00 Uhr.</p>
-    </div>
+    </div></details>
   </div>
 </section>
 """
@@ -626,20 +641,21 @@ def aktuelles() -> str:
 def haus() -> str:
     s = kopf("haus.html", "Unser Haus", "Das Restaurant Café Diercksen an der Strandallee 130 in Scharbeutz: Gastraum, Terrasse, Anfahrt.")
     s += krumen("Unser Haus")
-    s += seitenkopf("Strandallee 130", "Unser Haus",
-                    "Ein traditionelles Restaurant mitten in Scharbeutz, nur wenige Schritte vom Ostseestrand, seit 1995 frisch und lecker.")
+    s += seitenkopf("Strandallee 130", "Haus und Anfahrt",
+                    "Seit 1995 an der Strandallee in Scharbeutz, nur wenige Schritte vom Ostseestrand.",
+                    f'<p class="knopfzeile rv d3" style="margin-top:1.6rem"><a class="knopf" href="{ROUTE}" rel="noopener">Route planen</a><a class="knopf hell" href="#anfahrt">Zur Anfahrt</a></p>', klasse="kompakt")
     s += f"""
 <section class="abschnitt eng">
   <div class="wrap"><figure class="rv" style="margin:0"><div class="rahmen">{bild("haus", "Außenansicht: Restaurant Café Diercksen mit Terrasse und Hecke an der Strandallee", 1200, 675, eager=True, sizes="100vw")}</div><figcaption class="bildtext">Das Restaurant an der Strandallee</figcaption></figure></div>
 </section>
 <section class="abschnitt">
   <div class="wrap zwei">
-    <div class="rahmen rv">{bild("gastraum", "Gastraum mit Holztischen und maritimen Bildern an der Wand", 1080, 1350)}</div>
+    <div class="rahmen rv hochkant">{bild("gastraum", "Gastraum mit Holztischen und maritimen Bildern an der Wand", 1080, 1350)}</div>
     <div>
       <p class="vorzeile rv">Der Gastraum</p>
       <h2 class="rv d1">Gemütliche <em>Atmosphäre</em></h2>
       <div class="zier links rv d1" aria-hidden="true"><i></i></div>
-      <p class="rv d2">Holztische, warmes Licht und Bilder von der Küste: In unserem Gastraum sitzen Sie gemütlich, ob zu zweit, mit der Familie oder in größerer Runde.</p>
+      <p class="rv d2">Bei uns sitzen Sie gemütlich, ob zu zweit, mit der Familie oder in größerer Runde.</p>
       <p class="rv d2">Unsere Kartoffeln beziehen wir von Pumps Kartoffelhof in Gleschendorf.</p>
       <p class="rv d3"><span class="platzhalter">[PLATZHALTER: Anzahl der Plätze innen und auf der Terrasse, Barrierefreiheit, Hunde]</span></p>
     </div>
@@ -656,7 +672,7 @@ def haus() -> str:
     <div class="rahmen rv d1">{bild("terrasse", "Terrasse mit Holzbänken und Pflanzkübeln vor der Glasfront", 1080, 810)}</div>
   </div>
 </section>
-<section class="abschnitt">
+<section class="abschnitt" id="anfahrt">
   <div class="wrap zwei">
     <div>
       <p class="vorzeile rv">Anfahrt</p>
@@ -673,7 +689,7 @@ def haus() -> str:
       <div>
         <p style="font:500 2rem var(--anzeige);margin-bottom:.4rem">Strandallee 130</p>
         <p class="leise kursiv" style="max-width:34ch;margin-inline:auto">Die Karte wird von Google Maps geladen. Erst mit Ihrem Klick werden Daten an Google übertragen.</p>
-        <button class="knopf" type="button" data-karte-laden="{KARTE_EMBED}">Karte laden</button>
+        <p class="knopfzeile"><button class="knopf" type="button" data-karte-laden="{KARTE_EMBED}">Karte laden</button><a class="knopf hell" href="{ROUTE}" rel="noopener">Route planen</a></p>
       </div>
     </div>
   </div>
@@ -688,25 +704,23 @@ def reservieren() -> str:
     s += krumen("Reservierung")
     s += seitenkopf("Tisch reservieren", "Reservierung",
                     "Reservierungen nehmen wir gern telefonisch oder per E-Mail entgegen. Für Anfragen per E-Mail benötigen wir 24 Stunden Vorlauf.",
-                    f'<p class="rv d3" style="margin-top:1.6rem"><a class="knopf" href="tel:{TEL_LINK}">{ICON["tel"]} {TEL_ANZEIGE}</a></p>')
+                    f'<p class="knopfzeile rv d3" style="margin-top:1.6rem"><a class="knopf" href="tel:{TEL_LINK}">{ICON["tel"]} {TEL_ANZEIGE}</a><a class="knopf hell" href="#formular">Online anfragen</a></p>', klasse="kompakt")
     s += f"""
 <section class="abschnitt eng">
   <div class="wrap zwei" style="align-items:start">
     <div>
       <ul class="kontaktliste rv">
-        <li>{ICON['tel']}<span><a href="tel:{TEL_LINK}">{TEL_ANZEIGE}</a><br><small>während der Öffnungszeiten</small></span></li>
+        <li class="nur-gross">{ICON['tel']}<span><a href="tel:{TEL_LINK}">{TEL_ANZEIGE}</a><br><small>während der Öffnungszeiten</small></span></li>
         <li>{ICON['mail']}<span><a href="mailto:{MAIL}">{MAIL}</a><br><small>mit 24 Stunden Vorlauf</small></span></li>
         <li>{ICON['uhr']}<span>Donnerstag bis Dienstag 11.30 bis 21.00 Uhr<br><small>Mittwoch Ruhetag</small></span></li>
       </ul>
-      <p class="leise kursiv rv" style="margin-top:1.4rem">Das Formular sendet nichts über diese Website. Es öffnet Ihr E-Mail-Programm mit einer fertig formulierten Anfrage an uns. Verbindlich wird die Reservierung mit unserer Bestätigung.</p>
-      <div class="bestaetigung" data-zettel hidden>
-        <p style="margin:0">Vielen Dank. Ihre Anfrage für <strong data-zettel-text></strong> liegt in Ihrem E-Mail-Programm bereit. Bitte senden Sie die E-Mail noch ab.</p>
-      </div>
+      <p class="leise kursiv rv" style="margin-top:1.4rem">Mit diesem Formular schreiben Sie uns bequem eine E-Mail. Verbindlich ist Ihre Reservierung mit unserer Bestätigung.</p>
     </div>
+    <div id="formular">
     <form class="formular rv d1" data-reservierung data-mail="{MAIL}" action="mailto:{MAIL}" method="post" enctype="text/plain">
       <div class="reihe">
-        <div class="feld"><label for="datum">Datum</label><input id="datum" name="datum" type="date" required></div>
-        <div class="feld"><label for="uhrzeit">Uhrzeit</label><select id="uhrzeit" name="uhrzeit" required><option value="">Bitte wählen</option></select></div>
+        <div class="feld"><label for="datum">Datum *</label><input id="datum" name="datum" type="date" required></div>
+        <div class="feld"><label for="uhrzeit">Uhrzeit *</label><select id="uhrzeit" name="uhrzeit" required><option value="">Bitte wählen</option></select></div>
       </div>
       <div class="feld">
         <span class="label" id="pers-label">Personen</span>
@@ -719,14 +733,20 @@ def reservieren() -> str:
       </div>
       <div class="meldung" role="status" aria-live="polite"></div>
       <div class="reihe">
-        <div class="feld"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
-        <div class="feld"><label for="telefon">Telefon</label><input id="telefon" name="telefon" type="tel" autocomplete="tel" required><span class="hilfe">für Rückfragen</span></div>
+        <div class="feld"><label for="name">Name *</label><input id="name" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" required></div>
+        <div class="feld"><label for="telefon">Telefon *</label><input id="telefon" name="telefon" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" required><span class="hilfe">für Rückfragen</span></div>
       </div>
       <div class="feld"><label for="anlass">Anlass</label><select id="anlass" name="anlass"><option value="">ohne Angabe</option><option>Geburtstag</option><option>Jubiläum</option><option>Familienfeier</option><option>Geschäftsessen</option></select></div>
       <label class="haken" style="margin-bottom:1.1rem"><input name="kinder" type="checkbox"> mit Kindern, Kinderstuhl erwünscht</label>
       <div class="feld"><label for="nachricht">Nachricht</label><textarea id="nachricht" name="nachricht" placeholder="Terrasse oder Gastraum, Unverträglichkeiten, Wünsche"></textarea></div>
-      <button class="knopf" type="submit" style="width:100%">Anfrage vorbereiten</button>
+      <p class="pflicht">* Pflichtangabe</p>
+      <button class="knopf" type="submit" style="width:100%">E-Mail-Anfrage erstellen</button>
     </form>
+    <div class="bestaetigung" data-zettel hidden tabindex="-1">
+      <p>Vielen Dank. Ihre Anfrage für <strong data-zettel-text></strong> liegt in Ihrem E-Mail-Programm bereit. Bitte senden Sie die E-Mail noch ab.</p>
+      <p style="margin:0" class="leise kursiv">Hat sich kein E-Mail-Programm geöffnet? Rufen Sie uns an unter <a href="tel:{TEL_LINK}">{TEL_ANZEIGE}</a> oder schreiben Sie an <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+    </div>
+    </div>
   </div>
 </section>
 """
@@ -736,7 +756,7 @@ def reservieren() -> str:
 
 def impressum() -> str:
     s = kopf("impressum.html", "Impressum", f"Impressum {NAME}, Scharbeutz.")
-    s += krumen("Impressum")
+    s += krumen("Impressum", "schmal links")
     s += f"""
 <section class="abschnitt eng"><div class="schmal recht">
 <h1>Impressum</h1>
@@ -759,7 +779,7 @@ def impressum() -> str:
 
 def datenschutz() -> str:
     s = kopf("datenschutz.html", "Datenschutz", f"Datenschutzerklärung {NAME}, Scharbeutz.")
-    s += krumen("Datenschutz")
+    s += krumen("Datenschutz", "schmal links")
     s += f"""
 <section class="abschnitt eng"><div class="schmal recht">
 <h1>Datenschutz&shy;erklärung</h1>
@@ -786,6 +806,19 @@ def datenschutz() -> str:
     return s
 
 
+def zusammenhalten(html_text: str) -> str:
+    """Geschützte Leerzeichen im sichtbaren Text (nicht in Tags, Skripten): 21.00 Uhr, 8,90 €, 160 g …"""
+    teile = re.split(r"(<script.*?</script>|<[^>]+>)", html_text, flags=re.S)
+    for i, t in enumerate(teile):
+        if i % 2 == 1 or not t.strip():
+            continue
+        t = re.sub(r"(\d) (Uhr|€|g\b|Stunden|Std\.|Min\.|Stück|Personen)", "\\1\u00a0\\2", t)
+        t = re.sub(r"\b(Mittwoch|seit|bis) (Ruhetag|1995|einschließlich)", "\\1\u00a0\\2", t)
+        t = t.replace("E-Mail", "E\u2011Mail")
+        teile[i] = t
+    return "".join(teile)
+
+
 def main() -> None:
     if OUT.exists():  # sauber neu bauen, alte Schriften und Stile entfernen
         for sub in ("css", "js", "fonts"):
@@ -803,7 +836,9 @@ def main() -> None:
         "kinderkarte.html": kinderkarte(), "aktuelles.html": aktuelles(), "haus.html": haus(),
         "reservieren.html": reservieren(), "impressum.html": impressum(), "datenschutz.html": datenschutz(),
     }
-    for name, inhalt in seiten.items():
+    for name, inhalt in list(seiten.items()):
+        inhalt = zusammenhalten(inhalt)
+        seiten[name] = inhalt
         assert " – " not in inhalt and " — " not in inhalt, f"Gedankenstrich in {name}"
         (OUT / name).write_text(inhalt, encoding="utf-8")
     print("geschrieben:", ", ".join(seiten))
