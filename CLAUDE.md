@@ -11,6 +11,8 @@ Repo für alle Website-Projekte. Struktur:
 - `webseiten/myimmoapp/` – MyImmo-SaaS für private Vermieter (Premium-Estate v2,
   Fraunces/Outfit, Gold/Charcoal, Higgsfield-Video-Hero + Scroll-Scrub,
   echte App-Screenshots) · PR #8
+- `webseiten/cafe-diercksen/` – Restaurant Café Diercksen Scharbeutz (Baukasten gastro,
+  Markise/Aquarell, Live-Öffnungsstatus, Speisekarte mit Merkzettel, Reservierung per E-Mail)
 
 Ältere Projekte (bbi-mbh, autohaus-bad-schwartau, propp-elektrotechnik) liegen auf
 ihren ursprünglichen Branches (PR #1/#2).
@@ -27,6 +29,9 @@ ihren ursprünglichen Branches (PR #1/#2).
   mit Blur, Scroll-Scrub-Kapitel, Video-Scrub, 3D-Tilt, Spotlight, Video-Hero
   (AV1+H264), Gerät-Rahmen, Float-Chips. Higgsfield-Rezept: Still (Nano Banana,
   2 Cr.) → Kling 3.0 Turbo Bild-zu-Video (7,5–10 Cr.).
+
+- `baukaesten/gastro/` – Cafés und Restaurants: Öffnungslogik mit Sonderzeiten/Ferien,
+  Speisekarte-Gadgets, mailto-Reservierung, Tests `tools/shot.js` + `tools/interact.js`.
 
 ## Arbeitsweise
 - Pro Projekt ein Branch `claude/<projekt>` + ein PR; Auslieferung als ZIP nach `auslieferung/`.

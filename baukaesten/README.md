@@ -14,6 +14,7 @@ Bau-Agent in Scharp (Website-Aufträge), um den passenden Baukasten zu wählen.
 | `autohaus` | Autohäuser, Gebrauchtwagen, Werkstätten | `build_bruns.py` | Netlify (Forms) |
 | `drehbuch` | Video-, Social-Media- und Kreativagenturen | `build_scm.py` | statisch |
 | `neon` | Clubs, Partyreihen, Bars, Events | `build_cherry_moon.py` | statisch |
+| `gastro` | Cafés, Restaurants, Bistros: Live-Öffnungsstatus, Speisekarte mit Filter und Merkzettel, Reservierung per E-Mail | `build_diercksen.py` | statisch |
 | `ugc` | Content Creator, Influencer, UGC-Portfolios (mehrseitig) | `build_johanna_rotti.py` | Netlify (Forms) |
 | `redaktion-php` | Zusatz: Kunde pflegt Hinweise, Zeiten, Termine, Stellen selbst (ohne Datenbank) | siehe README | Webspace mit PHP |
 | `redaktion` | Zusatz: Redaktion mit Supabase (Vereins-Website SSV) | siehe README | Vercel + Supabase |
@@ -32,4 +33,4 @@ Bau-Agent in Scharp (Website-Aufträge), um den passenden Baukasten zu wählen.
 Herkunft: quiet-luxury und premium-estate von `main`; drehbuch (SCM Creatives), neon (Cherry Moon),
 ruhig-modern (Let's Drive Kiel, Stand mit Fotos-Redaktion vom 16.11.2026), redaktion-php
 (Let's Drive Kiel), redaktion (SSV), autohaus (Bruns), physio (Physio Königstraße),
-ugc (Johanna Rotti), jeweils vom Projektzweig übernommen.
+ugc (Johanna Rotti), jeweils vom Projektzweig übernommen; gastro neu gebaut für Café Diercksen.
